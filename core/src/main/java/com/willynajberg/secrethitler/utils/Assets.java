@@ -1,0 +1,123 @@
+package com.willynajberg.secrethitler.utils;
+
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
+import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.I18NBundle;
+import com.kotcrab.vis.ui.VisUI;
+import com.willynajberg.secrethitler.SecretHitler;
+
+import java.util.Locale;
+
+public class Assets {
+    public static final String POLISH_CHARS = "ąĄćĆęĘłŁńŃśŚźŹżŻ";
+
+    private final SecretHitler game;
+    public final AssetManager manager;
+
+    public BitmapFont fontMain, fontMainSmall, fontMainBig, fontMainMedium, fontCourier,
+            fontRoboto, fontCourier2, fontRobotoSelectBox;
+
+    private I18NBundle locale;
+
+    public Assets(SecretHitler game) {
+        this.game = game;
+        manager = new AssetManager();
+    }
+
+    public void load() {
+        manager.load("textures/textures.atlas", TextureAtlas.class);
+        manager.load("textures/lib-board.png", Texture.class);
+        manager.load("textures/fas-board-1.png", Texture.class);
+        manager.load("textures/fas-board-2.png", Texture.class);
+        manager.load("textures/fas-board-3.png", Texture.class);
+        manager.load("ui/visui/uiskin.json", Skin.class);
+        manager.load("ui/main/uiskin.json", Skin.class);
+
+        manager.load("sounds/ding.mp3", Sound.class);
+        manager.load("sounds/ding2.mp3", Sound.class);
+        manager.load("sounds/type.wav", Sound.class);
+
+        VisUI.load(Gdx.files.internal("ui/visui/tinted/x1/tinted.json"));
+
+        loadFonts();
+        initLocale();
+    }
+
+    public void initLocale() {
+        String lang = game.getPreferences().getString("language");
+
+        if (lang != null && Gdx.files.internal("locales/locale_" + lang + ".properties").exists()) {
+            locale = I18NBundle.createBundle(Gdx.files.internal("locales/locale"), new Locale(lang));
+        } else {
+            locale = I18NBundle.createBundle(Gdx.files.internal("locales/locale"));
+        }
+    }
+
+    public int dp(float size) {
+        return (int) (size * Gdx.graphics.getDensity() *
+                ((Gdx.graphics.getHeight() / Gdx.graphics.getPpcY()) / 13f));
+    }
+
+    public void loadFonts() {
+        FreeTypeFontGenerator gen = new FreeTypeFontGenerator(Gdx.files.internal("secularone.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter params = new FreeTypeFontGenerator.FreeTypeFontParameter();
+
+        params.characters += POLISH_CHARS;
+        params.size = dp(24f);
+        params.shadowColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+        params.shadowOffsetX = 1;
+        params.shadowOffsetY = 1;
+        params.color = new Color(0.9f, 0.9f, 0.9f, 1);
+        fontMain = gen.generateFont(params);
+
+        params.size = dp(18f);
+        fontMainSmall = gen.generateFont(params);
+
+        params.size = dp(22f);
+        fontMainMedium = gen.generateFont(params);
+
+        params.size = dp(32f);
+        fontMainBig = gen.generateFont(params);
+
+        gen = new FreeTypeFontGenerator(Gdx.files.internal("roboto.ttf"));
+        params.size = dp(17f);
+        fontRoboto = gen.generateFont(params);
+
+        if (Gdx.app.getType() == Application.ApplicationType.Android)
+            params.size = dp(30f);
+        else
+            params.size = dp(28f);
+        params.color = new Color(0.9f, 0.9f, 0.9f, 1);
+        params.shadowColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+        params.shadowOffsetX = 1;
+        params.shadowOffsetY = 1;
+        fontRobotoSelectBox = gen.generateFont(params);
+
+        gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime.ttf"));
+        params.size = dp(16f);
+        params.shadowColor = null;
+        params.shadowOffsetX = 0;
+        params.shadowOffsetY = 0;
+        params.color = new Color(0.1f, 0.1f, 0.1f, 1);
+        fontCourier = gen.generateFont(params);
+
+        gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime-italic.ttf"));
+        fontCourier2 = gen.generateFont(params);
+    }
+
+    public I18NBundle getLocale() {
+        return locale;
+    }
+
+    public void dispose() {
+        manager.dispose();
+    }
+}

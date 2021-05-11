@@ -1,0 +1,223 @@
+
+textures.png
+size: 8192, 1024
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+background
+  rotate: false
+  xy: 2, 68
+  size: 2553, 945
+  orig: 2553, 945
+  offset: 0, 0
+  index: -1
+bullet-key
+  rotate: false
+  xy: 8033, 915
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+bullet-red
+  rotate: false
+  xy: 8099, 981
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+bullet-star
+  rotate: false
+  xy: 3825, 304
+  size: 32, 32
+  orig: 32, 32
+  offset: 0, 0
+  index: -1
+chancellor
+  rotate: false
+  xy: 4961, 378
+  size: 70, 23
+  orig: 70, 23
+  offset: 0, 0
+  index: -1
+cross
+  rotate: false
+  xy: 3759, 206
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+discard
+  rotate: false
+  xy: 7521, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+draw
+  rotate: false
+  xy: 5473, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+fascist
+  rotate: false
+  xy: 7009, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+fascist-r
+  rotate: false
+  xy: 6753, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+fas-article
+  rotate: false
+  xy: 5139, 403
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+ja
+  rotate: false
+  xy: 7777, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+lib-article
+  rotate: false
+  xy: 4961, 403
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+liberal
+  rotate: false
+  xy: 5985, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+liberal-r
+  rotate: false
+  xy: 7265, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+loading
+  rotate: false
+  xy: 68, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+nein
+  rotate: false
+  xy: 6241, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+party
+  rotate: false
+  xy: 4961, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+policy
+  rotate: false
+  xy: 5317, 403
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+president
+  rotate: false
+  xy: 2557, 86
+  size: 70, 23
+  orig: 70, 23
+  offset: 0, 0
+  index: -1
+secret-role
+  rotate: false
+  xy: 5217, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+sh-r
+  rotate: false
+  xy: 5729, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+splash
+  rotate: false
+  xy: 3759, 338
+  size: 1200, 675
+  orig: 1200, 675
+  offset: 0, 0
+  index: -1
+title
+  rotate: false
+  xy: 2557, 177
+  size: 1200, 836
+  orig: 1200, 836
+  offset: 0, 0
+  index: -1
+user-1
+  rotate: false
+  xy: 3759, 272
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+user-2
+  rotate: false
+  xy: 2, 2
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+user-3
+  rotate: false
+  xy: 5495, 593
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+user-4
+  rotate: false
+  xy: 2557, 111
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+user-5
+  rotate: false
+  xy: 2623, 111
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+user-6
+  rotate: false
+  xy: 8033, 949
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+vote
+  rotate: false
+  xy: 6497, 659
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
