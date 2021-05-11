@@ -18,7 +18,7 @@ If you are interested in downloading the source code and compiling it yourself, 
 ```
 git clone https://github.com/willynajberg/SecretHitler.git
 cd SecretHitler
-gradlew desktop:dist
+gradlew lwjgl3:jar
 ```
 
 The generated JAR file will be under SecretHitler/desktop/build/libs
