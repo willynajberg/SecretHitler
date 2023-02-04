@@ -25,7 +25,7 @@ configure(subprojects - project(':android')) {
 }
 
 subprojects {
-	version = "1.0.0"
+	version = "1.0.1"
 	ext.appName = 'SecretHitler'
 	repositories {
 		mavenLocal()
