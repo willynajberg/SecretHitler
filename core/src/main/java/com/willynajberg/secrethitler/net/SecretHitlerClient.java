@@ -61,6 +61,8 @@ public class SecretHitlerClient {
                 try {
                     connect(destination);
                     Login login = new Login();
+                    // Password challenges echo this destination for the next attempt.
+                    login.address = destination;
                     login.name = name;
                     login.password = password;
                     client.sendTCP(login);

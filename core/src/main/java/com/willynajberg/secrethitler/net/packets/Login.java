@@ -62,8 +62,7 @@ public class Login implements IPacket {
 
             if (server.getLogicHandler().getPlayerList().size() < server.getMaxPlayers()) {
                 returnPacket.result = ConnectionResult.CONNECTION_SUCCESS;
-                if (address == null && server.isLocal()) address = server.getLocalAccessKey();
-                returnPacket.address = address;
+                returnPacket.address = server.isLocal() ? server.getLocalAccessKey() : address;
                 returnPacket.numPlayers = server.getMaxPlayers();
                 returnPacket.localPlayerId = server.getLogicHandler().getNextPlayerId();
                 if (server.isHostConnection(cid)) {
