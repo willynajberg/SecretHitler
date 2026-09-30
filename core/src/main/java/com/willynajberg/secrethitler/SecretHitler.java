@@ -20,7 +20,7 @@ import com.willynajberg.secrethitler.utils.IKeyboardController;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class SecretHitler extends Game {
-	public static final String VERSION = "1.0.1";
+	public static final String VERSION = "1.0.2";
 	public static final int V_WIDTH = 1280, V_HEIGHT = 720;
 	public static final int NET_PORT_TCP = 46730, NET_PORT_UDP = 46730;
 	public static final String RELAY_IP = "52.31.149.175";

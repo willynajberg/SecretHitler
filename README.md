@@ -11,9 +11,11 @@ The game runs on Desktop (Windows, Linux, Mac OS X) and Android. iOS support wil
 
 ## Building
 
-Use JDK 25 LTS to build both repositories. The game compiles to Java 17 bytecode;
-the relay requires Java 25. Set `JAVA_HOME` to your JDK installation. Gradle 9.8.0
-is supplied by the wrapper.
+Set `JAVA_HOME` to a JDK supported by the bundled Gradle wrapper and the Android
+build plugin. Use the wrapper commands below instead of installing Gradle separately.
+The game's Java target and dependency versions are configured in
+[gradle.properties](gradle.properties). When building the relay or running protocol
+compatibility tests, also meet the Java requirements in the relay's `build.gradle`.
 
 #### Desktop
 
@@ -23,15 +25,17 @@ cd SecretHitler
 gradlew.bat -PskipAndroid=true lwjgl3:jar
 ```
 
-The generated JAR is `lwjgl3/build/libs/SecretHitler-1.0.1.jar`.
-Run it with `java -jar lwjgl3/build/libs/SecretHitler-1.0.1.jar`, or launch from
+The generated JAR is in `lwjgl3/build/libs/`; its filename includes the version
+configured in `build.gradle`. Run it with `java -jar <path-to-generated-jar>`,
+replacing the placeholder with that file's path, or launch from
 Gradle with `gradlew.bat -PskipAndroid=true lwjgl3:run`. On macOS, a direct Java
 launch also needs `-XstartOnFirstThread`. On Linux/macOS use `./gradlew` instead
 of `gradlew.bat`.
 
 #### Android
 
-Install Android SDK platform 37 (`platforms;android-37.0`) and build tools 36.0.0.
+Install the Android SDK platform selected by `androidCompileSdk` in
+`gradle.properties` and the build tools required by the Android build plugin.
 Point `ANDROID_HOME` or `sdk.dir` in an untracked `local.properties` file at your SDK.
 
 ```
@@ -39,7 +43,7 @@ gradlew.bat android:assembleDebug android:lintDebug
 ```
 
 The debug APK is `android/build/outputs/apk/debug/android-debug.apk`.
-The minimum supported Android version is now Android 5.0 (API 21).
+The minimum supported Android API level is configured in `android/build.gradle`.
 
 #### Verification and relay compatibility
 
@@ -49,15 +53,17 @@ Keep `SecretHitlerRelay` beside this checkout and run:
 gradlew.bat -PskipAndroid=true core:test
 ```
 
-These tests serialize all 51 registered packet types between the game and relay
+These tests serialize registered packet types between the game and relay
 in both directions, including nested players, policy arrays, and packet containers.
 Use `-PrelayDir=path/to/SecretHitlerRelay` for a different location. The compatibility
 tests are skipped if relay sources are absent. In the relay repository, run
-`gradlew.bat build` to build its JAR and run worker lifecycle tests.
+`gradlew.bat build` to build its JAR and run its tests. The game tests also cover
+login validation, LAN discovery, and chat handling; relay tests cover packet routing,
+player-count validation, and worker lifecycle behavior.
 
-Upgrade the client and relay together: four relay packet definitions were corrected
-to match the game, and both projects now use Kryo 5.6.2 and KryoNet 2.22.9.
-Compatibility with previously deployed binaries is not guaranteed.
+When changing the network protocol or serialization dependencies, verify compatibility
+between the client and relay and deploy both together if the change requires it.
+Compatibility with older binaries is not guaranteed by the current-source tests.
 
 See [MODERNIZATION.md](MODERNIZATION.md) for the upgrade details and remaining work.
 

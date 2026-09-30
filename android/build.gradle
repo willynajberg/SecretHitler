@@ -7,8 +7,8 @@ android {
         applicationId = 'com.willynajberg.secrethitler'
         minSdk = 21
         targetSdk = androidTargetSdk.toInteger()
-        versionCode = 1
-        versionName = '1.0'
+        versionCode = 2
+        versionName = project.version.toString()
     }
     sourceSets.main {
         manifest.srcFile 'AndroidManifest.xml'
