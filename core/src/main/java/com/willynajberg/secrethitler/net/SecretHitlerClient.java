@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -124,11 +124,13 @@ public class SecretHitlerClient {
     }
 
     public void handleServerInfo(Packets.ServerInfo serverInfo) {
+        handleServerInfo(serverInfo, null);
+    }
+
+    public void handleServerInfo(Packets.ServerInfo serverInfo, String serverId) {
         Discovery search = discovery;
         if (search != null && serverInfo != null) {
-            synchronized (search.servers) {
-                search.servers.add(serverInfo);
-            }
+            search.servers.add(serverInfo, serverId);
             search.localResponse.countDown();
         }
     }
@@ -140,7 +142,7 @@ public class SecretHitlerClient {
 
     private final class Discovery implements Runnable {
         private final Client endpoint = new Client();
-        private final Set<Packets.ServerInfo> servers = new HashSet<>();
+        private final DiscoveredServers servers = new DiscoveredServers();
         private final Thread thread = new Thread(this, "game-discovery");
         private volatile CountDownLatch localResponse = new CountDownLatch(1);
         private final CountDownLatch relayResponse = new CountDownLatch(1);
@@ -165,7 +167,7 @@ public class SecretHitlerClient {
         @Override
         public void run() {
             try {
-                for (InetAddress address : endpoint.discoverHosts(SecretHitler.NET_PORT_UDP, 3000)) {
+                for (InetAddress address : new LinkedHashSet<>(endpoint.discoverHosts(SecretHitler.NET_PORT_UDP, 3000))) {
                     if (cancelled) return;
                     try {
                         endpoint.connect(5000, address.getHostAddress(), SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
@@ -190,10 +192,7 @@ public class SecretHitlerClient {
             } finally {
                 endpoint.stop();
                 disposeEndpoint(endpoint);
-                Set<Packets.ServerInfo> results;
-                synchronized (servers) {
-                    results = new HashSet<>(servers);
-                }
+                Set<Packets.ServerInfo> results = servers.snapshot();
                 Gdx.app.postRunnable(() -> {
                     // A cancelled search must not change a newly opened browser.
                     if (discovery != this || cancelled || disposed) return;

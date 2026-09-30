@@ -3,6 +3,7 @@ package com.willynajberg.secrethitler.screens.menu;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisScrollPane;
@@ -40,9 +41,10 @@ public class FindGameScreen extends MenuScreen {
 
         serverList = new VisTable();
 
-        VisScrollPane scroll = new VisScrollPane(serverList);
+        ScrollPaneStyle scrollStyle = new ScrollPaneStyle(visSkin.get(ScrollPaneStyle.class));
+        scrollStyle.background = visSkin.getDrawable("server-list");
+        VisScrollPane scroll = new VisScrollPane(serverList, scrollStyle);
         scroll.setScrollingDisabled(true, false);
-        scroll.getStyle().background = visSkin.getDrawable("server-list");
 
         VisTable buttonContainer = new VisTable();
         buttonContainer.left();

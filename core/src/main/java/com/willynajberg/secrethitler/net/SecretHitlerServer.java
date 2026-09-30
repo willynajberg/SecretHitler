@@ -18,10 +18,16 @@ import com.willynajberg.secrethitler.utils.Encoder;
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.UUID;
 
 public class SecretHitlerServer {
     public final SecretHitler game;
     private final ServerLogicHandler logicHandler;
+    private final String discoveryId = UUID.randomUUID().toString();
+
+    public String getDiscoveryId() {
+        return discoveryId;
+    }
 
     private Server server;
     private Client relayServer;

@@ -8,7 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Timer;
 import com.kotcrab.vis.ui.util.dialog.ConfirmDialogListener;
@@ -50,7 +50,7 @@ public class GameScreen extends SecretHitlerScreen {
     private VisImage card;
 
     private VisTable dimBackground, popups, top, topLeft, topRight, boardContainer, chatBox, bottomLeft;
-    public VerticalGroup messages;
+    private VisTable messages;
     private VisScrollPane chatScroll;
     public FasBoard fasBoard;
     public LibBoard libBoard;
@@ -128,17 +128,23 @@ public class GameScreen extends SecretHitlerScreen {
         chatBox.setBackground("chatbox-bg");
         root.add(chatBox).left().expandX().fill().maxHeight(boardContainer.getHeight());
 
-        messages = new VerticalGroup();
-        messages.left();
+        messages = new VisTable();
+        messages.top().left();
         messages.pad(dipY(0.05f), dipY(0.05f), 0, dipY(0.05f));
 
         root.pack();
 
-        chatScroll = new VisScrollPane(messages);
-        chatScroll.getStyle().background = visSkin.getDrawable("chat-rect");
+        ScrollPaneStyle chatStyle = new ScrollPaneStyle(visSkin.get(ScrollPaneStyle.class));
+        chatStyle.background = visSkin.getDrawable("chat-rect");
+        chatStyle.vScroll = visSkin.newDrawable("scroll");
+        chatStyle.vScrollKnob = visSkin.newDrawable("scroll-knob-vertical");
+        chatStyle.vScroll.setMinWidth(dipY(0.12f));
+        chatStyle.vScrollKnob.setMinWidth(dipY(0.12f));
+        chatScroll = new VisScrollPane(messages, chatStyle);
+        chatScroll.setFadeScrollBars(false);
         chatScroll.setScrollingDisabled(true, false);
         chatBox.add(chatScroll).expand().fill().pad(dipY(0.1f), dipY(0.1f),
-                0, dipY(0.05f)).maxWidth(chatBox.getWidth() - (dipY(0.2f)));
+                0, dipY(0.05f));
 
         final VisTextField textInput = new VisTextField("");
         textInput.setMessageText(game.t("typeToChat"));
@@ -313,9 +319,8 @@ public class GameScreen extends SecretHitlerScreen {
                 game.getAssets().fontCourier2;
         VisLabel message = new VisLabel((player != null ? player.name + ": " : "") + msg);
         message.setWrap(true);
-        Container<VisLabel> container = new Container<>(message);
-        container.width(chatBox.getWidth() - dipY(0.2f));
-        messages.addActor(container);
+        messages.add(message).growX().fillX().left();
+        messages.row();
         schedule(new Timer.Task() {
             @Override
             public void run() {
