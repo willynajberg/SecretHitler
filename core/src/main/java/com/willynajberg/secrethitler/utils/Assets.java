@@ -24,7 +24,7 @@ public class Assets {
     public final AssetManager manager;
 
     public BitmapFont fontMain, fontMainSmall, fontMainBig, fontMainMedium, fontCourier,
-            fontRoboto, fontCourier2, fontRobotoSelectBox;
+            fontRoboto, fontCourier2, fontRobotoSelectBox, fontDialog;
 
     private I18NBundle locale;
 
@@ -96,6 +96,10 @@ public class Assets {
         params.size = dp(17f);
         fontRoboto = gen.generateFont(params);
 
+        // Dialog text uses physical density rather than the board's compact scale.
+        params.size = Math.max(1, Math.round(16f * GameDialogs.androidScale()));
+        fontDialog = gen.generateFont(params);
+
         if (Gdx.app.getType() == Application.ApplicationType.Android)
             params.size = dp(30f);
         else
@@ -128,7 +132,7 @@ public class Assets {
     public void dispose() {
         manager.dispose();
         for (BitmapFont font : new BitmapFont[] {fontMain, fontMainSmall, fontMainBig,
-                fontMainMedium, fontCourier, fontRoboto, fontCourier2, fontRobotoSelectBox}) {
+                fontMainMedium, fontCourier, fontRoboto, fontCourier2, fontRobotoSelectBox, fontDialog}) {
             if (font != null) font.dispose();
         }
     }

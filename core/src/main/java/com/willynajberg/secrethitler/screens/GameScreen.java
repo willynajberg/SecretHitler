@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Timer;
 import com.kotcrab.vis.ui.util.dialog.ConfirmDialogListener;
-import com.kotcrab.vis.ui.util.dialog.Dialogs;
+import com.willynajberg.secrethitler.utils.GameDialogs;
 import com.kotcrab.vis.ui.widget.VisDialog;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
@@ -222,7 +222,7 @@ public class GameScreen extends SecretHitlerScreen {
             public void clicked(InputEvent event, float x, float y) {
                 visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                 visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                Dialogs.showConfirmDialog(stage, game.t("disconnecting"), game.t("confirmDisconnect"),
+                GameDialogs.showConfirmDialog(game, stage, game.t("disconnecting"), game.t("confirmDisconnect"),
                         new String[]{game.t("yes"), game.t("no")},
                         new Integer[]{0, 1},
                         result -> {
@@ -502,7 +502,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmChancellor", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -940,7 +940,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmExamine", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -1011,7 +1011,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmSuccessor", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -1039,7 +1039,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmExecution", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -1150,7 +1150,7 @@ public class GameScreen extends SecretHitlerScreen {
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        Dialogs.showConfirmDialog(stage, game.t("playerMenu"), game.f("playerMenuOf", player.name),
+        GameDialogs.showConfirmDialog(game, stage, game.t("playerMenu"), game.f("playerMenuOf", player.name),
                 options.values().toArray(new String[]{}), options.keySet().toArray(new Integer[]{}),
                 result -> {
                     switch (result) {
@@ -1160,7 +1160,7 @@ public class GameScreen extends SecretHitlerScreen {
                         case 1:
                             visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                             visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                            Dialogs.showConfirmDialog(stage, game.t("confirm"),
+                            GameDialogs.showConfirmDialog(game, stage, game.t("confirm"),
                                     game.f("confirmBanPlayer", player.name),
                                     new String[]{game.t("yes"), game.t("no")},
                                     new Integer[]{0, 1},
@@ -1176,7 +1176,7 @@ public class GameScreen extends SecretHitlerScreen {
                         case 2:
                             visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                             visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                            Dialogs.showConfirmDialog(stage, game.t("confirm"),
+                            GameDialogs.showConfirmDialog(game, stage, game.t("confirm"),
                                     game.f("confirmKickPlayer", player.name),
                                     new String[]{game.t("yes"), game.t("no")},
                                     new Integer[]{0, 1},
@@ -1197,7 +1197,7 @@ public class GameScreen extends SecretHitlerScreen {
     public void showPlayerStats(Player player) {
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        statsDialog = Dialogs.showOKDialog(stage, game.f("playerStatsFor", player.name), "...");
+        statsDialog = GameDialogs.showOKDialog(game, stage, game.f("playerStatsFor", player.name), "...");
 
         PlayerStatsRequest p = new PlayerStatsRequest();
         p.id = player.getId();

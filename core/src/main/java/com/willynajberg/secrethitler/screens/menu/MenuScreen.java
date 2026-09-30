@@ -1,6 +1,8 @@
 package com.willynajberg.secrethitler.screens.menu;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisTextButton;
@@ -16,8 +18,21 @@ public abstract class MenuScreen extends SecretHitlerScreen {
 
     protected VisTextButton menuButton(String text) {
         // Each button retains its font when another screen changes the default style.
-        return new VisTextButton(text, new VisTextButton.VisTextButtonStyle(
-                visSkin.get(VisTextButton.VisTextButtonStyle.class)));
+        VisTextButton.VisTextButtonStyle style = new VisTextButton.VisTextButtonStyle(
+                visSkin.get(VisTextButton.VisTextButtonStyle.class));
+        if (Gdx.app.getType() != Application.ApplicationType.Android)
+            return new VisTextButton(text, style);
+
+        float minimumHeight = dipY(style.font == game.getAssets().fontMainBig ? 1.65f : 1.05f);
+        VisTextButton button = new VisTextButton(text, style) {
+            @Override
+            public float getMinHeight() { return Math.max(super.getMinHeight(), minimumHeight); }
+
+            @Override
+            public float getMinWidth() { return Math.max(super.getMinWidth(), dipX(4.2f)); }
+        };
+        button.getLabel().setFontScale(1.15f);
+        return button;
     }
 
     @Override

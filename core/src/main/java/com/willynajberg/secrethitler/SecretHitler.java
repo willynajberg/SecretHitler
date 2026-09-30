@@ -3,6 +3,9 @@ package com.willynajberg.secrethitler;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
+import com.badlogic.gdx.Screen;
+import com.willynajberg.secrethitler.screens.GameScreen;
+import java.util.function.Consumer;
 import com.badlogic.gdx.utils.Timer;
 import com.esotericsoftware.minlog.Log;
 import com.kotcrab.vis.ui.VisUI;
@@ -42,12 +45,24 @@ public class SecretHitler extends Game {
 	private LogicHandler logicHandler;
 	private Thread renderThread;
 	private final IKeyboardController keyboardController;
+	private final Consumer<Boolean> screenAwake;
 
 	public int localPlayerId;
 
 	public SecretHitler(final IKeyboardController keyboardController) {
+		this(keyboardController, awake -> {});
+	}
+
+	public SecretHitler(final IKeyboardController keyboardController, Consumer<Boolean> screenAwake) {
 		Log.set(Log.LEVEL_NONE);
 		this.keyboardController = keyboardController;
+		this.screenAwake = screenAwake;
+	}
+
+	@Override
+	public void setScreen(Screen screen) {
+		super.setScreen(screen);
+		screenAwake.accept(screen instanceof GameScreen);
 	}
 
 	@Override
@@ -164,6 +179,7 @@ public class SecretHitler extends Game {
 
 	@Override
 	public void dispose() {
+		screenAwake.accept(false);
 		super.dispose();
 		if (client != null) client.dispose();
 		if (server != null) server.close();

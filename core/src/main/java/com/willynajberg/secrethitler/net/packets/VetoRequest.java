@@ -1,7 +1,7 @@
 package com.willynajberg.secrethitler.net.packets;
 
 import com.esotericsoftware.kryonet.Connection;
-import com.kotcrab.vis.ui.util.dialog.Dialogs;
+import com.willynajberg.secrethitler.utils.GameDialogs;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
@@ -30,7 +30,7 @@ public class VetoRequest implements IPacket {
             if (client.game.getLocalPlayer().isPresident) {
                 final VetoRequestResponse packet = new VetoRequestResponse();
 
-                Dialogs.showConfirmDialog(client.game.getScreenManager().gameScreen.stage,
+                GameDialogs.showConfirmDialog(client.game, client.game.getScreenManager().gameScreen.stage,
                         client.game.t("vetoRequest"),
                         client.game.t("vetoRequestMsg"),
                         new String[]{client.game.t("accept"), client.game.t("deny")},
