@@ -192,6 +192,11 @@ public class SecretHitlerServer {
         return logicHandler.getPlayerById(this.hostPlayerId);
     }
 
+    public boolean isHostConnection(int connectionId) {
+        return game.getClient() != null && game.getClient().getClient().isConnected()
+                && game.getClient().getClient().getID() == connectionId;
+    }
+
     public Client getRelayServer() {
         return relayServer;
     }

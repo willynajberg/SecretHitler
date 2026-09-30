@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.I18NBundle;
+import com.badlogic.gdx.Version;
 import com.kotcrab.vis.ui.VisUI;
 import com.willynajberg.secrethitler.SecretHitler;
 
@@ -45,6 +46,9 @@ public class Assets {
         manager.load("sounds/ding2.mp3", Sound.class);
         manager.load("sounds/type.wav", Sound.class);
 
+        // VisUI 1.5.9 checks for exactly 1.14.1; allow the 1.14.2 patch release.
+        // Keep the warning enabled for other libGDX versions.
+        VisUI.setSkipGdxVersionCheck("1.14.2".equals(Version.VERSION));
         VisUI.load(Gdx.files.internal("ui/visui/tinted/x1/tinted.json"));
 
         loadFonts();

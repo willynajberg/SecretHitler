@@ -66,18 +66,10 @@ public class Login implements IPacket {
                 returnPacket.address = address;
                 returnPacket.numPlayers = server.getMaxPlayers();
                 returnPacket.localPlayerId = server.getLogicHandler().getNextPlayerId();
-                server.sendTCP(cid, returnPacket);
-
-                // will put the server on hold before the host's client thread receives the localplayerid
-
-                while (server.hostPlayerId == 0) {
-                    synchronized (this) {
-                        if (server.game.localPlayerId != 0) {
-                            server.hostPlayerId = server.game.localPlayerId;
-                            break;
-                        }
-                    }
+                if (server.isHostConnection(cid)) {
+                    server.hostPlayerId = returnPacket.localPlayerId;
                 }
+                server.sendTCP(cid, returnPacket);
 
                 server.getLogicHandler().addPlayer(this.name, cid);
             } else {
