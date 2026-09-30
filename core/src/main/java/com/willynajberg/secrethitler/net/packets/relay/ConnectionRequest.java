@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets.relay;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
@@ -28,7 +27,7 @@ public class ConnectionRequest implements IRelayPacket {
             login.password = password;
             client.sendTCP(login);
         } else {
-            Gdx.app.postRunnable(() -> client.game.throwError("relayConnectionFailed"));
+            client.game.runOnRenderThread(() -> client.game.throwError("relayConnectionFailed"));
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets.relay;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.Packets;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
@@ -24,7 +23,7 @@ public class NewHost implements IRelayPacket {
                 server.game.getPreferences().flush();
             }
         } else {
-            Gdx.app.postRunnable(() -> {
+            server.game.runOnRenderThread(() -> {
                 server.game.setScreen(server.game.getScreenManager().statusScreen);
                 server.game.throwError("failedToHost");
             });

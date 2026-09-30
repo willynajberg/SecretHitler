@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.Packets;
 import com.willynajberg.secrethitler.game.Player;
@@ -97,7 +96,7 @@ public class Login implements IPacket {
     public void handle(final SecretHitlerClient client, final Connection connection) {
         switch(result) {
             case CONNECTION_SUCCESS:
-                Gdx.app.postRunnable(() -> {
+                client.game.runOnRenderThread(() -> {
                     if (localPlayerId != 0)
                         client.game.localPlayerId = localPlayerId;
                     client.game.getScreenManager().gameScreen.accessKey = address;
@@ -106,28 +105,28 @@ public class Login implements IPacket {
                 });
                 break;
             case NAME_TOO_LONG:
-                Gdx.app.postRunnable(() -> client.game.throwError("connectionRejectedNameTooLong"));
+                client.game.runOnRenderThread(() -> client.game.throwError("connectionRejectedNameTooLong"));
                 break;
             case NAME_EXISTS:
-                Gdx.app.postRunnable(() -> client.game.throwError("connectionRejectedNameExists"));
+                client.game.runOnRenderThread(() -> client.game.throwError("connectionRejectedNameExists"));
                 break;
             case NAME_INVALID:
-                Gdx.app.postRunnable(() -> client.game.throwError("connectionRejectedNameInvalid"));
+                client.game.runOnRenderThread(() -> client.game.throwError("connectionRejectedNameInvalid"));
                 break;
             case PASSWORD_NEEDED:
-                Gdx.app.postRunnable(() -> {
+                client.game.runOnRenderThread(() -> {
                     client.game.getScreenManager().statusScreen.showPasswordInput(address, name);
                     client.game.throwError("connectionRejectedPasswordNeeded");
                 });
                 break;
             case PASSWORD_INCORRECT:
-                Gdx.app.postRunnable(() -> {
+                client.game.runOnRenderThread(() -> {
                     client.game.getScreenManager().statusScreen.showPasswordInput(address, name);
                     client.game.throwError("connectionRejectedPasswordIncorrect");
                 });
                 break;
             case SERVER_FULL:
-                Gdx.app.postRunnable(() -> client.game.throwError("connectionRejectedServerFull"));
+                client.game.runOnRenderThread(() -> client.game.throwError("connectionRejectedServerFull"));
                 break;
             default:
                 break;

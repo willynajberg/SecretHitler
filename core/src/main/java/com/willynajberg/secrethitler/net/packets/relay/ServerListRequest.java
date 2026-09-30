@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets.relay;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.Packets;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
@@ -20,7 +19,7 @@ public class ServerListRequest implements IRelayPacket {
         }
 
         if (last) {
-            Gdx.app.postRunnable(client::stopGameFinder);
+            client.gameFinderComplete();
         }
     }
 }

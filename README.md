@@ -11,17 +11,55 @@ The game runs on Desktop (Windows, Linux, Mac OS X) and Android. iOS support wil
 
 ## Building
 
-If you are interested in downloading the source code and compiling it yourself, run the following commands:
+Use JDK 25 LTS to build both repositories. The game compiles to Java 17 bytecode;
+the relay requires Java 25. Set `JAVA_HOME` to your JDK installation. Gradle 9.8.0
+is supplied by the wrapper.
 
 #### Desktop
 
 ```
 git clone https://github.com/willynajberg/SecretHitler.git
 cd SecretHitler
-gradlew lwjgl3:jar
+gradlew.bat -PskipAndroid=true lwjgl3:jar
 ```
 
-The generated JAR file will be under SecretHitler/desktop/build/libs
+The generated JAR is `lwjgl3/build/libs/SecretHitler-1.0.1.jar`.
+Run it with `java -jar lwjgl3/build/libs/SecretHitler-1.0.1.jar`, or launch from
+Gradle with `gradlew.bat -PskipAndroid=true lwjgl3:run`. On macOS, a direct Java
+launch also needs `-XstartOnFirstThread`. On Linux/macOS use `./gradlew` instead
+of `gradlew.bat`.
+
+#### Android
+
+Install Android SDK platform 37 (`platforms;android-37.0`) and build tools 36.0.0.
+Point `ANDROID_HOME` or `sdk.dir` in an untracked `local.properties` file at your SDK.
+
+```
+gradlew.bat android:assembleDebug android:lintDebug
+```
+
+The debug APK is `android/build/outputs/apk/debug/android-debug.apk`.
+The minimum supported Android version is now Android 5.0 (API 21).
+
+#### Verification and relay compatibility
+
+Keep `SecretHitlerRelay` beside this checkout and run:
+
+```
+gradlew.bat -PskipAndroid=true core:test
+```
+
+These tests serialize all 51 registered packet types between the game and relay
+in both directions, including nested players, policy arrays, and packet containers.
+Use `-PrelayDir=path/to/SecretHitlerRelay` for a different location. The compatibility
+tests are skipped if relay sources are absent. In the relay repository, run
+`gradlew.bat build` to build its JAR and run worker lifecycle tests.
+
+Upgrade the client and relay together: four relay packet definitions were corrected
+to match the game, and both projects now use Kryo 5.6.2 and KryoNet 2.22.9.
+Compatibility with previously deployed binaries is not guaranteed.
+
+See [MODERNIZATION.md](MODERNIZATION.md) for the upgrade details and remaining work.
 
 
 

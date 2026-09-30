@@ -1,11 +1,7 @@
 package com.willynajberg.secrethitler.screens.menu;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.kotcrab.vis.ui.widget.VisTextButton;
 import com.willynajberg.secrethitler.SecretHitler;
 
@@ -22,31 +18,22 @@ public class PlayGameScreen extends MenuScreen {
         super.show();
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
-        VisTextButton hostButton = new VisTextButton(game.tu("hostNew"));
-        hostButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().hostGameScreen);
-            }
+        VisTextButton hostButton = menuButton(game.tu("hostNew"));
+        onClick(hostButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().hostGameScreen);
         });
 
-        VisTextButton joinButton = new VisTextButton(game.tu("joinExisting"));
-        joinButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().findGameScreen);
-            }
+        VisTextButton joinButton = menuButton(game.tu("joinExisting"));
+        onClick(joinButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().findGameScreen);
         });
 
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().mainScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().mainScreen);
         });
 
         root.add(hostButton).pad(dipY(0.05f)).fillX().prefHeight(dipY(0.9f))

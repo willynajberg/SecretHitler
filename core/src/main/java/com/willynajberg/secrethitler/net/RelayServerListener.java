@@ -22,6 +22,7 @@ public class RelayServerListener implements Listener {
     }
 
     public void received (Connection connection, Object o) {
+        server.game.runOnRenderThread(() -> {
         if (connection.getRemoteAddressTCP().getAddress().getHostAddress().equals(SecretHitler.RELAY_IP)) {
             if (o instanceof PacketContainer) {
                 PacketContainer container = (PacketContainer) o;
@@ -37,5 +38,6 @@ public class RelayServerListener implements Listener {
                 ((NewHost) o).handle(server, 0);
             }
         }
+        });
     }
 }

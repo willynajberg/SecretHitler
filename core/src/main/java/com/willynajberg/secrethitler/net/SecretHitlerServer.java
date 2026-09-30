@@ -18,7 +18,6 @@ import com.willynajberg.secrethitler.utils.Encoder;
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.util.Timer;
 
 public class SecretHitlerServer {
     public final SecretHitler game;
@@ -62,9 +61,10 @@ public class SecretHitlerServer {
                 }
 
                 try {
-                    final DatagramSocket socket = new DatagramSocket();
+                    try (DatagramSocket socket = new DatagramSocket()) {
                     socket.connect(InetAddress.getByName("8.8.8.8"), 10002);
                     localAccessKey = Encoder.encode(socket.getLocalAddress());
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -173,10 +173,19 @@ public class SecretHitlerServer {
     }
 
     public void close() {
-        if (relayServer != null)
-            relayServer.close();
-        if (server != null)
-            server.close();
+        logicHandler.dispose();
+        try {
+            if (relayServer != null) {
+                relayServer.stop();
+                relayServer.dispose();
+            }
+            if (server != null) {
+                server.stop();
+                server.dispose();
+            }
+        } catch (IOException e) {
+            com.badlogic.gdx.Gdx.app.error("Network", "Could not dispose server", e);
+        }
     }
 
     public Player getHost() {

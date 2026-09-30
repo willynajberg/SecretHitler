@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
@@ -33,7 +32,7 @@ public class CastVote implements IPacket {
             voter.hasVoted = true;
             voter.vote = vote;
 
-            Gdx.app.postRunnable(() -> {
+            client.game.runOnRenderThread(() -> {
                 if (voterID == client.game.localPlayerId) {
                     client.game.getScreenManager().gameScreen.hideVotes(vote);
                 }

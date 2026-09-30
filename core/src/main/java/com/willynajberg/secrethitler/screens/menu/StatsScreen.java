@@ -1,11 +1,8 @@
 package com.willynajberg.secrethitler.screens.menu;
 
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisTextButton;
 import com.willynajberg.secrethitler.SecretHitler;
@@ -39,12 +36,9 @@ public class StatsScreen extends MenuScreen {
         globalGamesWonL = new VisLabel(game.f("gamesWonLiberals", "0"));
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(game.getScreenManager().mainScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            game.setScreen(game.getScreenManager().mainScreen);
         });
 
         root.add(localL).pad(dipY(0.05f));

@@ -1,1 +1,6 @@
-include 'lwjgl3', 'android', 'core'
+rootProject.name = 'SecretHitler'
+include 'lwjgl3', 'core'
+// Desktop development does not require an Android SDK or Android plugin download.
+if (!providers.gradleProperty('skipAndroid').map { it.toBoolean() }.getOrElse(false)) {
+    include 'android'
+}

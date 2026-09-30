@@ -87,6 +87,7 @@ public class Assets {
         params.size = dp(32f);
         fontMainBig = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("roboto.ttf"));
         params.size = dp(17f);
         fontRoboto = gen.generateFont(params);
@@ -101,6 +102,7 @@ public class Assets {
         params.shadowOffsetY = 1;
         fontRobotoSelectBox = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime.ttf"));
         params.size = dp(16f);
         params.shadowColor = null;
@@ -109,8 +111,10 @@ public class Assets {
         params.color = new Color(0.1f, 0.1f, 0.1f, 1);
         fontCourier = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime-italic.ttf"));
         fontCourier2 = gen.generateFont(params);
+        gen.dispose();
     }
 
     public I18NBundle getLocale() {
@@ -119,5 +123,9 @@ public class Assets {
 
     public void dispose() {
         manager.dispose();
+        for (BitmapFont font : new BitmapFont[] {fontMain, fontMainSmall, fontMainBig,
+                fontMainMedium, fontCourier, fontRoboto, fontCourier2, fontRobotoSelectBox}) {
+            if (font != null) font.dispose();
+        }
     }
 }

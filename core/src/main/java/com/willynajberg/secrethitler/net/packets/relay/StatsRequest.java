@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets.relay;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
@@ -18,7 +17,7 @@ public class StatsRequest implements IRelayPacket {
 
     @Override
     public void handle(final SecretHitlerClient client, Connection connection) {
-        Gdx.app.postRunnable(() -> {
+        client.game.runOnRenderThread(() -> {
             if (client.game.getScreenManager().statsScreen != null &&
                     client.game.getScreen() == client.game.getScreenManager().statsScreen) {
                 client.game.getScreenManager().statsScreen.setValues(plyGamesPlayed, plyGamesPlayedF,

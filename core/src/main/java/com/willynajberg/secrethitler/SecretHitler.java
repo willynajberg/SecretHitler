@@ -3,7 +3,6 @@ package com.willynajberg.secrethitler;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
-import com.badlogic.gdx.utils.I18NBundle;
 import com.badlogic.gdx.utils.Timer;
 import com.esotericsoftware.minlog.Log;
 import com.kotcrab.vis.ui.VisUI;
@@ -12,7 +11,6 @@ import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
 import com.willynajberg.secrethitler.screens.ScreenManager;
-import com.willynajberg.secrethitler.screens.menu.MainScreen;
 import com.willynajberg.secrethitler.screens.SplashScreen;
 import com.willynajberg.secrethitler.utils.Assets;
 import com.willynajberg.secrethitler.utils.IKeyboardController;
@@ -42,6 +40,7 @@ public class SecretHitler extends Game {
 	private Preferences preferences;
 	private ScreenManager screenManager;
 	private LogicHandler logicHandler;
+	private Thread renderThread;
 	private final IKeyboardController keyboardController;
 
 	public int localPlayerId;
@@ -53,6 +52,7 @@ public class SecretHitler extends Game {
 
 	@Override
 	public void create() {
+		renderThread = Thread.currentThread();
 		assets = new Assets(this);
 		preferences = Gdx.app.getPreferences(PREFS_NAME);
 		screenManager = new ScreenManager(this);
@@ -97,11 +97,23 @@ public class SecretHitler extends Game {
 	}
 
 	public void addChatMessage(final Player player, final String msg) {
-		Gdx.app.postRunnable(() -> screenManager.gameScreen.addChatMessage(player, msg));
+		runOnRenderThread(() -> screenManager.gameScreen.addChatMessage(player, msg));
 	}
 
 	public void throwError(String error) {
-		screenManager.statusScreen.throwError(t(error));
+		runOnRenderThread(() -> screenManager.statusScreen.throwError(t(error)));
+	}
+
+	public void runOnRenderThread(Runnable action) {
+		if (Thread.currentThread() == renderThread) action.run();
+		else Gdx.app.postRunnable(action);
+	}
+
+	public void reloadScreens() {
+		setScreen(null);
+		screenManager.dispose();
+		screenManager.init();
+		setScreen(screenManager.mainScreen);
 	}
 
 	public Assets getAssets() {
@@ -153,9 +165,10 @@ public class SecretHitler extends Game {
 	@Override
 	public void dispose() {
 		super.dispose();
-		client.getClient().close();
-		assets.dispose();
+		if (client != null) client.dispose();
+		if (server != null) server.close();
 		screenManager.dispose();
 		VisUI.dispose();
+		assets.dispose();
 	}
 }

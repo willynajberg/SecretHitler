@@ -1,13 +1,13 @@
 buildscript {
 	repositories {
-		mavenLocal()
 		mavenCentral()
 		google()
 		gradlePluginPortal()
-		maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
 	}
 	dependencies {
-		classpath "com.android.tools.build:gradle:${androidPluginVersion}"
+		if (!providers.gradleProperty('skipAndroid').map { it.toBoolean() }.getOrElse(false)) {
+			classpath "com.android.tools.build:gradle:${androidPluginVersion}"
+		}
 	}
 }
 
@@ -16,10 +16,15 @@ allprojects {
 	apply plugin: 'idea'
 }
 
-configure(subprojects - project(':android')) {
+configure(subprojects.findAll { it.name != 'android' }) {
 	apply plugin: 'java-library'
-	sourceCompatibility = 8.0
-	compileJava {
+	java {
+		sourceCompatibility = JavaVersion.toVersion(rootProject.property('javaVersion'))
+		targetCompatibility = JavaVersion.toVersion(rootProject.property('javaVersion'))
+	}
+	tasks.withType(JavaCompile).configureEach {
+		options.release = rootProject.property('javaVersion').toInteger()
+		options.encoding = 'UTF-8'
 		options.incremental = true
 	}
 }
@@ -28,11 +33,8 @@ subprojects {
 	version = "1.0.1"
 	ext.appName = 'SecretHitler'
 	repositories {
-		mavenLocal()
 		mavenCentral()
-		gradlePluginPortal()
-		maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
-		maven { url 'https://jitpack.io' }
+		maven { url = 'https://jitpack.io' }
 	}
 }
 

@@ -21,6 +21,7 @@ public class ServerInfoRequest implements IPacket {
 
     @Override
     public void handle(SecretHitlerClient client, Connection connection) {
+        if (serverInfo == null) return;
         serverInfo.address = connection.getRemoteAddressTCP().getAddress().getHostAddress();
         client.handleServerInfo(this.serverInfo);
     }

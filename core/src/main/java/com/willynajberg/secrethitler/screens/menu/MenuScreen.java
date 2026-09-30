@@ -3,6 +3,7 @@ package com.willynajberg.secrethitler.screens.menu;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kotcrab.vis.ui.widget.VisImage;
+import com.kotcrab.vis.ui.widget.VisTextButton;
 import com.willynajberg.secrethitler.SecretHitler;
 import com.willynajberg.secrethitler.screens.SecretHitlerScreen;
 
@@ -11,6 +12,12 @@ public abstract class MenuScreen extends SecretHitlerScreen {
 
     public MenuScreen(SecretHitler game) {
         super(game);
+    }
+
+    protected VisTextButton menuButton(String text) {
+        // Each button retains its font when another screen changes the default style.
+        return new VisTextButton(text, new VisTextButton.VisTextButtonStyle(
+                visSkin.get(VisTextButton.VisTextButtonStyle.class)));
     }
 
     @Override

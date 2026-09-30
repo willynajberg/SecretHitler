@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
@@ -19,6 +18,6 @@ public class GameEnded implements IPacket {
 
     @Override
     public void handle(SecretHitlerClient client, Connection connection) {
-        Gdx.app.postRunnable(() -> client.game.getLogicHandler().endGame(gameResult));
+        client.game.runOnRenderThread(() -> client.game.getLogicHandler().endGame(gameResult));
     }
 }

@@ -15,12 +15,14 @@ public class ServerListener implements Listener {
     }
 
     public void disconnected(Connection connection) {
-        server.getLogicHandler().removePlayer(connection.getID());
+        server.game.runOnRenderThread(() -> server.getLogicHandler().removePlayer(connection.getID()));
     }
 
     public void received(Connection connection, Object o) {
+        server.game.runOnRenderThread(() -> {
         if (o instanceof IPacket) {
             ((IPacket) o).handle(server, connection.getID());
         }
+        });
     }
 }

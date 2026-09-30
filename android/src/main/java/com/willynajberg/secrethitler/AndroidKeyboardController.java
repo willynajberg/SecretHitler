@@ -2,11 +2,9 @@ package com.willynajberg.secrethitler;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
-import android.os.Handler;
 import android.text.InputType;
 import android.view.KeyEvent;
-import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -14,86 +12,58 @@ import android.widget.EditText;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.utils.Timer;
 import com.willynajberg.secrethitler.utils.IKeyboardController;
 
 public class AndroidKeyboardController implements IKeyboardController {
     private final AndroidLauncher launcher;
-    Handler handler;
 
     public AndroidKeyboardController(AndroidLauncher launcher) {
         this.launcher = launcher;
-        handler = new Handler();
     }
 
     @Override
-    public void showKeyboardText(final Input.TextInputListener listener, final String text, final boolean isPassword) {
-
-        if (!Gdx.input.isPeripheralAvailable(Input.Peripheral.HardwareKeyboard)) {
-            handler.post(new Runnable() {
-                public void run() {
-                    AlertDialog.Builder alert = new AlertDialog.Builder(launcher);
-                    final EditText input = new EditText(launcher);
-                    input.setImeOptions(input.getImeOptions() | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-                    input.setText(text);
-                    input.setImeActionLabel(launcher.getString(android.R.string.ok), KeyEvent.KEYCODE_ENTER);
-                    input.setSingleLine();
-                    input.setInputType(isPassword ? (android.text.InputType.TYPE_CLASS_TEXT
-                            | InputType.TYPE_TEXT_VARIATION_PASSWORD) : InputType.TYPE_CLASS_TEXT);
-                    alert.setView(input);
-                    alert.setPositiveButton(launcher.getString(android.R.string.ok), new DialogInterface.OnClickListener() {
-                        public void onClick(final DialogInterface dialog, int whichButton) {
-                            Gdx.app.postRunnable(new Runnable() {
-                                @Override
-                                public void run() {
-                                    listener.input(input.getText().toString());
-                                    //dialog.dismiss();
-                                }
-                            });
-                        }
-                    });
-                    alert.setOnCancelListener(new DialogInterface.OnCancelListener() {
-                        @Override
-                        public void onCancel(DialogInterface arg0) {
-                            Gdx.app.postRunnable(new Runnable() {
-                                @Override
-                                public void run() {
-                                    listener.canceled();
-                                }
-                            });
-                        }
-                    });
-
-                    final AlertDialog alertDialog = alert.create();
-                    alertDialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-                    alertDialog.getWindow().setSoftInputMode(
-                            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-                    alertDialog.show();
-
-                    input.setOnKeyListener(new View.OnKeyListener() {
-                        public boolean onKey(View v, int keyCode, KeyEvent event) {
-                            if ((event.getAction() == KeyEvent.ACTION_DOWN) &&
-                                    (keyCode == KeyEvent.KEYCODE_ENTER)) {
-                                listener.input(input.getText().toString());
-                                alertDialog.dismiss();
-                                return true;
-                            }
-                            return false;
-                        }
-                    });
-
-                    input.setFocusable(true);
-                    input.setFocusableInTouchMode(true);
-                    input.requestFocus();
-
-                    Timer.schedule(new Timer.Task() {
-                        public void run() {
-                            InputMethodManager inputManager = (InputMethodManager) launcher.getSystemService(Context.INPUT_METHOD_SERVICE);
-                            inputManager.showSoftInput(input, 0);
-                        }
-                    }, 0.2f);
+    public void showKeyboardText(Input.TextInputListener listener, String text, boolean password) {
+        if (Gdx.input.isPeripheralAvailable(Input.Peripheral.HardwareKeyboard)) return;
+        launcher.runOnUiThread(() -> {
+            EditText input = new EditText(launcher);
+            input.setSingleLine();
+            input.setInputType(InputType.TYPE_CLASS_TEXT
+                    | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_VARIATION_NORMAL));
+            input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+            input.setText(text);
+            input.setSelection(input.length());
+            Runnable submit = () -> {
+                String value = input.getText().toString();
+                Gdx.app.postRunnable(() -> listener.input(value));
+            };
+            AlertDialog dialog = new AlertDialog.Builder(launcher)
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok, (ignored, button) -> submit.run())
+                    .setOnCancelListener(ignored -> Gdx.app.postRunnable(listener::canceled))
+                    .create();
+            input.setOnEditorActionListener((view, action, event) -> {
+                if (action == EditorInfo.IME_ACTION_DONE || (event != null
+                        && event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
+                    submit.run();
+                    dialog.dismiss();
+                    return true;
                 }
+                return false;
             });
-        }
+            dialog.show();
+            Window window = dialog.getWindow();
+            if (window != null) {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+                window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            }
+            input.requestFocus();
+            // Android views and input methods must run on the Android UI thread.
+            input.postDelayed(() -> {
+                if (!dialog.isShowing()) return;
+                InputMethodManager keyboard = (InputMethodManager) launcher.getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (keyboard != null) keyboard.showSoftInput(input, 0);
+            }, 200);
+        });
     }
 }

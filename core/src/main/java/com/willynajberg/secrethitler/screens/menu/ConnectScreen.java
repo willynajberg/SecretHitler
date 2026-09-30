@@ -1,14 +1,8 @@
 package com.willynajberg.secrethitler.screens.menu;
 
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.kotcrab.vis.ui.VisUI;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisTable;
 import com.kotcrab.vis.ui.widget.VisTextButton;
@@ -30,51 +24,27 @@ public class ConnectScreen extends MenuScreen {
 
         VisLabel ipLabel = new VisLabel(game.t("accessCodeOrIP") + ":");
         final VisTextField ip = new VisTextField("");
-        ip.setOnscreenKeyboard(visible -> game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-            @Override
-            public void input(String text) {
-                ip.setText(text);
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, ip.getText(), false));
+        configureTextInput(ip, false);
 
         VisLabel nameLabel = new VisLabel(game.t("yourName") + ":");
         final VisTextField playerName = new VisTextField(game.getPreferences().getString("last_player_name", game.t("defaultName")));
-        playerName.setOnscreenKeyboard(visible -> game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-            @Override
-            public void input(String text) {
-                playerName.setText(text);
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, playerName.getText(), false));
+        configureTextInput(playerName, false);
 
         VisTable buttonContainer = new VisTable();
         buttonContainer.left();
 
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getScreenManager().findGameScreen.goingBack = true;
-                game.setScreen(game.getScreenManager().findGameScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            game.getScreenManager().findGameScreen.goingBack = true;
+            game.setScreen(game.getScreenManager().findGameScreen);
         });
 
-        VisTextButton connectButton = new VisTextButton(game.tu("connect"));
-        connectButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getPreferences().putString("last_player_name", playerName.getText());
-                game.getPreferences().flush();
-                if (ip.getText().length() > 0) {
-                    game.getClient().connect(ip.getText(), playerName.getText(), "");
-                }
+        VisTextButton connectButton = menuButton(game.tu("connect"));
+        onClick(connectButton, () -> {
+            game.getPreferences().putString("last_player_name", playerName.getText());
+            game.getPreferences().flush();
+            if (ip.getText().length() > 0) {
+                game.getClient().connect(ip.getText(), playerName.getText(), "");
             }
         });
 

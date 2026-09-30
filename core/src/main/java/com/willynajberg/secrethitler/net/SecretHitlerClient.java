@@ -18,202 +18,223 @@ import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class SecretHitlerClient {
     public final SecretHitler game;
     private final Client client;
-
-    private List<InetAddress> addressList;
-    private final HashSet<Packets.ServerInfo> servers;
-    private Thread gameFinder;
-    private final Client gameFinderClient;
+    private volatile Discovery discovery;
     private boolean relay;
-    private boolean stopGameFinder;
+    private boolean disposed;
+    private final ExecutorService connections = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "game-connections");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     public SecretHitlerClient(final SecretHitler game) {
         this.game = game;
-        relay = false;
-
         client = new Client();
-        client.start();
         Packets.registerPackets(client);
         client.addListener(new ClientListener(this));
-
-        gameFinderClient = new Client();
-        gameFinderClient.start();
-        Packets.registerPackets(gameFinderClient);
-
-        gameFinderClient.addListener(new Listener() {
-            @Override
-            public void received(Connection c, Object o) {
-                if (o instanceof ServerInfoRequest) {
-                    ((ServerInfoRequest) o).handle(game.getClient(), c);
-                } else if (o instanceof ServerListRequest) {
-                    ((ServerListRequest) o).handle(game.getClient(), c);
-                }
-            }
-        });
-
-        servers = new HashSet<>();
-        stopGameFinder = false;
+        client.start();
     }
 
     public void connect(String address) throws IOException {
         client.connect(5000, address, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
     }
 
-    public void connect(String address, final String name, final String password) {
+    public void connect(String address, String name, String password) {
         game.setScreen(game.getScreenManager().statusScreen);
-
-        if (address.length() == 5 && Encoder.decodeToIP(address) != null) {
+        if (address != null && address.length() == 5) {
             InetAddress decoded = Encoder.decodeToIP(address);
-
-            if (decoded != null) {
-                address = decoded.getHostAddress();
-            }
+            if (decoded != null) address = decoded.getHostAddress();
         }
-
-        Timer t = new Timer();
-
-        if (address != null && !address.equals(SecretHitler.RELAY_IP)) {
-            final String finalAddress = address;
-            t.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    try {
-                        connect(finalAddress);
-                    } catch (Exception e) {
-                        connectRelay(finalAddress, name, password);
-                        return;
-                    }
-
+        final String destination = address;
+        final String token = game.getPreferences().getString("clientToken", null);
+        connections.execute(() -> {
+            if (destination != null && !destination.equals(SecretHitler.RELAY_IP)) {
+                try {
+                    connect(destination);
                     Login login = new Login();
                     login.name = name;
                     login.password = password;
                     client.sendTCP(login);
+                    return;
+                } catch (IOException e) {
+                    client.close();
                 }
-            }, 100);
-        } else {
-            connectRelay(address, name, password);
+            }
+            connectRelayNow(destination, name, password, token);
+        });
+    }
+
+    public void connectRelay(String address, String name, String password) {
+        Gdx.app.postRunnable(() -> game.setScreen(game.getScreenManager().statusScreen));
+        String token = game.getPreferences().getString("clientToken", null);
+        connections.execute(() -> connectRelayNow(address, name, password, token));
+    }
+
+    private void connectRelayNow(String address, String name, String password, String token) {
+        try {
+            connect(SecretHitler.RELAY_IP);
+            ConnectionRequest request = new ConnectionRequest();
+            request.address = address;
+            request.name = name;
+            request.password = password;
+            request.token = token;
+            client.sendTCP(request);
+        } catch (SocketTimeoutException e) {
+            game.throwError("connectionErrorUnreachable");
+        } catch (UnknownHostException e) {
+            game.throwError("connectionErrorHostUnknown");
+        } catch (IOException e) {
+            game.throwError("connectionErrorUnknown");
+            Gdx.app.error("Network", "Could not connect to relay", e);
         }
     }
 
-    public void connectRelay(final String address, final String name, final String password) {
-        Gdx.app.postRunnable(() -> game.setScreen(game.getScreenManager().statusScreen));
-
-        Timer t = new Timer();
-        t.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                try {
-                    connect(SecretHitler.RELAY_IP);
-
-                    ConnectionRequest relayConnection = new ConnectionRequest();
-                    relayConnection.address = address;
-                    relayConnection.name = name;
-                    relayConnection.password = password;
-                    relayConnection.token = game.getPreferences().getString("clientToken", null);
-                    client.sendTCP(relayConnection);
-                } catch (SocketTimeoutException e) {
-                    game.throwError("connectionErrorUnreachable");
-                } catch (UnknownHostException e) {
-                    game.throwError("connectionErrorHostUnknown");
-                } catch (Exception e) {
-                    game.throwError("connectionErrorUnknown");
-                    e.printStackTrace();
-                }
-            }
-        }, 100);
-    }
-
-    public void sendTCP(Object o) {
+    public void sendTCP(Object packet) {
         if (relay) {
-            PacketContainer packet = new PacketContainer();
-            packet.packet = o;
-            client.sendTCP(packet);
+            PacketContainer container = new PacketContainer();
+            container.packet = packet;
+            client.sendTCP(container);
         } else {
-            client.sendTCP(o);
+            client.sendTCP(packet);
         }
     }
 
     public void startGameFinder() {
-        gameFinder = new Thread(() -> {
-            addressList = gameFinderClient.discoverHosts(SecretHitler.NET_PORT_UDP, 3000);
-
-            if (addressList.size() > 0 && !stopGameFinder) {
-                for (final InetAddress address : addressList) {
-                    if (stopGameFinder) break;
-
-                    try {
-                        gameFinderClient.connect(5000, address.getHostAddress(), SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
-
-                        ServerInfoRequest packet = new ServerInfoRequest();
-                        gameFinderClient.sendTCP(packet);
-
-                        synchronized (servers) {
-                            servers.wait();
-                        }
-                    } catch (IOException | InterruptedException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-
-            if (!stopGameFinder) {
-                try {
-                    gameFinderClient.connect(5000, SecretHitler.RELAY_IP, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
-                    gameFinderClient.sendTCP(new ServerListRequest());
-                } catch (IOException e) {
-                    Gdx.app.postRunnable(new Runnable() {
-                        @Override
-                        public void run() {
-                            stopGameFinder();
-                        }
-                    });
-                }
-            }
-        });
-
-        stopGameFinder = false;
-        gameFinder.start();
+        if (disposed) return;
+        stopGameFinder();
+        Discovery search = new Discovery();
+        discovery = search;
+        search.endpoint.start();
+        search.thread.start();
     }
 
     public void stopGameFinder() {
-        stopGameFinder = true;
-        gameFinder.interrupt();
-
-        if (game.getScreen() == game.getScreenManager().findGameScreen) {
-            game.getScreenManager().findGameScreen.gameFinderStopped();
-            game.getScreenManager().findGameScreen.retrieveServers(servers);
-        }
-
-        servers.clear();
+        Discovery search = discovery;
+        discovery = null;
+        if (search != null) search.cancel();
     }
 
     public void handleServerInfo(Packets.ServerInfo serverInfo) {
-        if (!stopGameFinder) {
-            servers.add(serverInfo);
-
-            synchronized (servers) {
-                servers.notify();
+        Discovery search = discovery;
+        if (search != null && serverInfo != null) {
+            synchronized (search.servers) {
+                search.servers.add(serverInfo);
             }
+            search.localResponse.countDown();
+        }
+    }
+
+    public void gameFinderComplete() {
+        Discovery search = discovery;
+        if (search != null) search.relayResponse.countDown();
+    }
+
+    private final class Discovery implements Runnable {
+        private final Client endpoint = new Client();
+        private final Set<Packets.ServerInfo> servers = new HashSet<>();
+        private final Thread thread = new Thread(this, "game-discovery");
+        private volatile CountDownLatch localResponse = new CountDownLatch(1);
+        private final CountDownLatch relayResponse = new CountDownLatch(1);
+        private volatile boolean cancelled;
+
+        private Discovery() {
+            thread.setDaemon(true);
+            Packets.registerPackets(endpoint);
+            endpoint.addListener(new Listener() {
+                @Override
+                public void received(Connection connection, Object packet) {
+                    if (cancelled || discovery != Discovery.this) return;
+                    if (packet instanceof ServerInfoRequest) {
+                        ((ServerInfoRequest) packet).handle(SecretHitlerClient.this, connection);
+                    } else if (packet instanceof ServerListRequest) {
+                        ((ServerListRequest) packet).handle(SecretHitlerClient.this, connection);
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void run() {
+            try {
+                for (InetAddress address : endpoint.discoverHosts(SecretHitler.NET_PORT_UDP, 3000)) {
+                    if (cancelled) return;
+                    try {
+                        endpoint.connect(5000, address.getHostAddress(), SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
+                        localResponse = new CountDownLatch(1);
+                        endpoint.sendTCP(new ServerInfoRequest());
+                        localResponse.await(3, TimeUnit.SECONDS);
+                    } catch (IOException e) {
+                        Gdx.app.log("Discovery", "Local host unavailable: " + address.getHostAddress());
+                    } finally {
+                        endpoint.close();
+                    }
+                }
+                if (!cancelled) {
+                    endpoint.connect(5000, SecretHitler.RELAY_IP, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
+                    endpoint.sendTCP(new ServerListRequest());
+                    relayResponse.await(5, TimeUnit.SECONDS);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (IOException e) {
+                Gdx.app.log("Discovery", "Relay unavailable; showing local hosts");
+            } finally {
+                endpoint.stop();
+                disposeEndpoint(endpoint);
+                Set<Packets.ServerInfo> results;
+                synchronized (servers) {
+                    results = new HashSet<>(servers);
+                }
+                Gdx.app.postRunnable(() -> {
+                    // A cancelled search must not change a newly opened browser.
+                    if (discovery != this || cancelled || disposed) return;
+                    discovery = null;
+                    if (game.getScreen() == game.getScreenManager().findGameScreen) {
+                        game.getScreenManager().findGameScreen.gameFinderStopped();
+                        game.getScreenManager().findGameScreen.retrieveServers(results);
+                    }
+                });
+            }
+        }
+
+        private void cancel() {
+            cancelled = true;
+            thread.interrupt();
+            endpoint.stop();
         }
     }
 
     public void sendChatMessage(String text) {
         SendTextMessage packet = new SendTextMessage();
         packet.text = text.trim();
-        sendTCP(packet);
+        if (!packet.text.isEmpty()) sendTCP(packet);
     }
 
-    public Client getClient() {
-        return client;
+    public Client getClient() { return client; }
+    public void setRelay(boolean relay) { this.relay = relay; }
+
+    public void dispose() {
+        disposed = true;
+        stopGameFinder();
+        connections.shutdownNow();
+        client.stop();
+        disposeEndpoint(client);
     }
 
-    public void setRelay(boolean relay) {
-        this.relay = relay;
+    private static void disposeEndpoint(Client endpoint) {
+        try {
+            endpoint.dispose();
+        } catch (IOException e) {
+            Gdx.app.error("Network", "Could not dispose client", e);
+        }
     }
 }

@@ -1,7 +1,6 @@
 package com.willynajberg.secrethitler.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
@@ -151,17 +150,10 @@ public class GameScreen extends SecretHitlerScreen {
             }
         });
 
-        textInput.setOnscreenKeyboard(visible -> game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-            @Override
-            public void input(String text) {
-                game.getClient().sendChatMessage(text);
-                textInput.setText("");
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, textInput.getText(), false));
+        configureTextInput(textInput, false, text -> {
+            game.getClient().sendChatMessage(text);
+            textInput.setText("");
+        });
 
         chatBox.row();
         chatBox.add(textInput).bottom().expandX().fillX()
@@ -324,7 +316,7 @@ public class GameScreen extends SecretHitlerScreen {
         Container<VisLabel> container = new Container<>(message);
         container.width(chatBox.getWidth() - dipY(0.2f));
         messages.addActor(container);
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 chatScroll.scrollTo(0, 0, 0, 0);
@@ -400,7 +392,7 @@ public class GameScreen extends SecretHitlerScreen {
                         Actions.moveBy(secretRole1.getWidth() / 2 - dipX(0.1f),
                                 0, 0.75f, Interpolation.pow5In))));
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 popups.removeActor(secretRole1);
@@ -416,7 +408,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 1.75f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 dimBackground.addAction(Actions.alpha(0f, 0.5f));
@@ -427,7 +419,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 3f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 popups.removeActor(secretRole2);
@@ -459,7 +451,7 @@ public class GameScreen extends SecretHitlerScreen {
         party1.addAction(Actions.sequence(Actions.fadeOut(0), Actions.fadeIn(0.5f), Actions.delay(0.5f),
                 Actions.parallel(Actions.sizeTo(0, party1.getHeight(), 0.75f, Interpolation.pow5In),
                         Actions.moveBy(party1.getWidth() / 2, 0, 0.75f, Interpolation.pow5In))));
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party1.remove();
@@ -474,7 +466,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 1.75f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party2.addAction(Actions.parallel(Actions.sizeTo(partyButton.getWidth(), partyButton.getHeight(),
@@ -483,7 +475,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 3f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party2.remove();
@@ -567,7 +559,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         });
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 float origX = ja.getX(), origY = ja.getY();
@@ -578,7 +570,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 0.1f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 float origX = nein.getX(), origY = nein.getY();
@@ -601,7 +593,7 @@ public class GameScreen extends SecretHitlerScreen {
                     Actions.moveTo(ja.getX(), -ja.getHeight(), 0.75f, Interpolation.pow5In)));
         }
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 Gdx.app.postRunnable(() -> {
@@ -720,7 +712,7 @@ public class GameScreen extends SecretHitlerScreen {
             bottomLeft.pack();
 
             // this is really weird but it's the only way I found to avoid strange glitches when moving the policy buttons:
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policyButton.setX(policyButton.getX());
@@ -768,7 +760,7 @@ public class GameScreen extends SecretHitlerScreen {
                 });
             }
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.setVisible(true);
@@ -778,7 +770,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 0.25f * (i + 1));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.remove();
@@ -835,7 +827,7 @@ public class GameScreen extends SecretHitlerScreen {
         policyCard.addAction(Actions.parallel(Actions.moveTo(boardContainer.getX() + slot[0],
                 boardContainer.getY() +slot[1], 0.75f, Interpolation.smoother)));
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 policyCard.remove();
@@ -889,7 +881,7 @@ public class GameScreen extends SecretHitlerScreen {
 
             final int[] slot = drawPile.getCardSlot();
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.setVisible(true);
@@ -903,7 +895,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 0.25f * (i + 1));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.addAction(Actions.parallel(Actions.moveTo(slot[0], slot[1], 0.75f, Interpolation.smoother),
@@ -912,7 +904,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5f + (0.25f * (i + 1)));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     popups.removeActor(policy);
@@ -921,7 +913,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5.75f + (0.25f * (i + 1)));
         }
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 game.getLogicHandler().getPresident().awaitingAction = false;
@@ -981,7 +973,7 @@ public class GameScreen extends SecretHitlerScreen {
                     Actions.parallel(Actions.alpha(1, 0.3f), Actions.moveTo(x2, y2, 0.75f, Interpolation.smoother),
                             Actions.sizeTo(width2, height2, 0.75f, Interpolation.smoother))));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     dimBackground.addAction(Actions.alpha(0f, 0.5f));
@@ -991,7 +983,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5f);
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     popups.removeActor(party);
@@ -1079,7 +1071,7 @@ public class GameScreen extends SecretHitlerScreen {
                     if (playerTable.ply.roleId == SecretHitler.ROLE_HITLER) {
                         playerTable.revealRole();
                     } else {
-                        Timer.schedule(new Timer.Task() {
+                        schedule(new Timer.Task() {
                             @Override
                             public void run() {
                                 playerTable.revealRole();
@@ -1095,7 +1087,7 @@ public class GameScreen extends SecretHitlerScreen {
                     if (playerTable.ply.roleId == SecretHitler.ROLE_HITLER) {
                         playerTable.revealRole();
                     } else {
-                        Timer.schedule(new Timer.Task() {
+                        schedule(new Timer.Task() {
                             @Override
                             public void run() {
                                 playerTable.revealRole();
@@ -1112,7 +1104,7 @@ public class GameScreen extends SecretHitlerScreen {
             default:
         }
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 libBoard.clearPolicies();
