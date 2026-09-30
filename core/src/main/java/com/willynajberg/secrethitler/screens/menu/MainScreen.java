@@ -99,7 +99,7 @@ public class MainScreen extends MenuScreen {
         root.row();
 
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        VisLabel info = new VisLabel("Secret Hitler " + SecretHitler.VERSION + " © CC BY-NC-SA 4.0");
+        VisLabel info = new VisLabel("Secret Hitler " + game.getVersion() + " © CC BY-NC-SA 4.0");
         info.addAction(Actions.sequence(Actions.alpha(0f), Actions.delay(0.7f), Actions.alpha(0.9f, 0.5f)));
         root.add(info).padTop(dipY(0.05f));
 

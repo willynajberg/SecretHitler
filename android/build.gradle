@@ -7,7 +7,7 @@ android {
         applicationId = 'com.willynajberg.secrethitler'
         minSdk = 21
         targetSdk = androidTargetSdk.toInteger()
-        versionCode = 2
+        versionCode = rootProject.androidVersionCode
         versionName = project.version.toString()
     }
     sourceSets.main {

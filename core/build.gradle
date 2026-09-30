@@ -1,6 +1,11 @@
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
+tasks.named('processResources').configure {
+	inputs.property('appVersion', project.version.toString())
+	filesMatching('version.txt') { expand(appVersion: project.version.toString()) }
+}
+
 dependencies {
 	api "com.badlogicgames.gdx:gdx:$gdxVersion"
 	api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"

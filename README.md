@@ -26,7 +26,7 @@ gradlew.bat -PskipAndroid=true lwjgl3:jar
 ```
 
 The generated JAR is in `lwjgl3/build/libs/`; its filename includes the version
-configured in `build.gradle`. Run it with `java -jar <path-to-generated-jar>`,
+configured by `appVersion` in `gradle.properties`. Run it with `java -jar <path-to-generated-jar>`,
 replacing the placeholder with that file's path, or launch from
 Gradle with `gradlew.bat -PskipAndroid=true lwjgl3:run`. On macOS, a direct Java
 launch also needs `-XstartOnFirstThread`. On Linux/macOS use `./gradlew` instead
@@ -44,6 +44,15 @@ gradlew.bat android:assembleDebug android:lintDebug
 
 The debug APK is `android/build/outputs/apk/debug/android-debug.apk`.
 The minimum supported Android API level is configured in `android/build.gradle`.
+
+#### Release version
+
+Update only `appVersion` in `gradle.properties` using `major.minor.patch` (each
+component between 0 and 999). Gradle uses it for artifact names, the displayed
+game version, and Android's version name. Android's version code is derived as
+`major * 1000000 + minor * 1000 + patch`, so increasing the release version also
+increases the version code. Gradle fills in `version.txt`, which the game reads
+at startup; run the Gradle build after changing the version.
 
 #### Verification and relay compatibility
 

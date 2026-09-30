@@ -20,7 +20,6 @@ import com.willynajberg.secrethitler.utils.IKeyboardController;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class SecretHitler extends Game {
-	public static final String VERSION = "1.0.2";
 	public static final int V_WIDTH = 1280, V_HEIGHT = 720;
 	public static final int NET_PORT_TCP = 46730, NET_PORT_UDP = 46730;
 	public static final String RELAY_IP = "52.31.149.175";
@@ -40,6 +39,7 @@ public class SecretHitler extends Game {
 	private SecretHitlerServer server;
 
 	private Assets assets;
+	private String version;
 	private Preferences preferences;
 	private ScreenManager screenManager;
 	private LogicHandler logicHandler;
@@ -67,6 +67,7 @@ public class SecretHitler extends Game {
 
 	@Override
 	public void create() {
+		version = Gdx.files.classpath("version.txt").readString("UTF-8").trim();
 		renderThread = Thread.currentThread();
 		assets = new Assets(this);
 		preferences = Gdx.app.getPreferences(PREFS_NAME);
@@ -134,6 +135,8 @@ public class SecretHitler extends Game {
 	public Assets getAssets() {
 		return assets;
 	}
+
+	public String getVersion() { return version; }
 
 	public String t(String key) {
 		return assets.getLocale().get(key) != null ? assets.getLocale().get(key) : key;
