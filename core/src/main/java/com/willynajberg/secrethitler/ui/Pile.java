@@ -1,7 +1,6 @@
 package com.willynajberg.secrethitler.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.willynajberg.secrethitler.utils.Assets;
@@ -16,7 +15,7 @@ public class Pile extends Actor {
 
     public Pile(TextureRegion texture, Assets assets) {
         this.texture = texture;
-        this.policyTexture = assets.manager.get("textures/textures.atlas", TextureAtlas.class)
+        this.policyTexture = assets.getTextures()
                 .findRegion("policy");
         this.assets = assets;
     }

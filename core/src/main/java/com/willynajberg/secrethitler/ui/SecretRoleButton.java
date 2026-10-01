@@ -1,7 +1,6 @@
 package com.willynajberg.secrethitler.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -17,7 +16,7 @@ public class SecretRoleButton extends Actor {
     private boolean isHidden, canClick;
 
     public SecretRoleButton(TextureRegion roleTex, Assets assets) {
-        tex = assets.manager.get("textures/textures.atlas", TextureAtlas.class).findRegion("secret-role");
+        tex = assets.getTextures().findRegion("secret-role");
         this.roleTex = roleTex;
         isHidden = false;
         canClick = true;
