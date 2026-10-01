@@ -94,7 +94,7 @@ public class LogicHandler {
             if (bans != null && bans[index] != null) {
                 game.getClient().connect(SecretHitler.RELAY_IP);
                 UnbanRequest packet = new UnbanRequest();
-                packet.token = game.getPreferences().getString("clientToken", null);
+                packet.token = game.getRelayToken();
                 packet.name = bans[index].name;
                 packet.id = index;
                 game.getClient().sendTCP(packet);

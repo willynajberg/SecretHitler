@@ -90,7 +90,7 @@ public class SecretHitlerServer {
                     serverInfo.maxPlayers = numPlayers;
                     serverInfo.passworded = Packets.isValid(password);
                     packet.serverInfo = serverInfo;
-                    packet.token = game.getPreferences().getString("clientToken", null);
+                    packet.token = game.getRelayToken();
 
                     relayServer.sendTCP(packet);
                 } catch (Exception e) {
@@ -146,7 +146,7 @@ public class SecretHitlerServer {
             StatsRequest p = new StatsRequest();
             p.id = getLogicHandler().getPlayerConnectionId(player);
             p.sendTo = requester;
-            p.token = game.getPreferences().getString("clientToken", null);
+            p.token = game.getRelayToken();
             relayServer.sendTCP(p);
         }
     }

@@ -13,6 +13,7 @@ import com.willynajberg.secrethitler.game.LogicHandler;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
+import com.willynajberg.secrethitler.net.RelayTokens;
 import com.willynajberg.secrethitler.screens.ScreenManager;
 import com.willynajberg.secrethitler.screens.SplashScreen;
 import com.willynajberg.secrethitler.utils.Assets;
@@ -22,7 +23,7 @@ import com.willynajberg.secrethitler.utils.IKeyboardController;
 public class SecretHitler extends Game {
 	public static final int V_WIDTH = 1280, V_HEIGHT = 720;
 	public static final int NET_PORT_TCP = 46730, NET_PORT_UDP = 46730;
-	public static final String RELAY_IP = "52.31.149.175";
+	public static final String RELAY_IP = "127.0.0.1";
 	public static final String PREFS_NAME = "secretHitlerPrefs";
 
 	public static final byte ROLE_LIBERAL = 0;
@@ -41,6 +42,7 @@ public class SecretHitler extends Game {
 	private Assets assets;
 	private String version;
 	private Preferences preferences;
+	private RelayTokens relayTokens;
 	private ScreenManager screenManager;
 	private LogicHandler logicHandler;
 	private Thread renderThread;
@@ -71,6 +73,7 @@ public class SecretHitler extends Game {
 		renderThread = Thread.currentThread();
 		assets = new Assets(this);
 		preferences = Gdx.app.getPreferences(PREFS_NAME);
+		relayTokens = new RelayTokens(preferences);
 		screenManager = new ScreenManager(this);
 
 		Gdx.app.postRunnable(() -> {
@@ -157,6 +160,10 @@ public class SecretHitler extends Game {
 	public Preferences getPreferences() {
 		return preferences;
 	}
+
+	public String getRelayToken() { return relayTokens.get(RELAY_IP, NET_PORT_TCP); }
+
+	public void saveRelayToken(String token) { relayTokens.save(RELAY_IP, NET_PORT_TCP, token); }
 
 	public ScreenManager getScreenManager() {
 		return screenManager;

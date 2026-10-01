@@ -15,10 +15,7 @@ public class ConnectionRequest implements IRelayPacket {
     @Override
     public void handle(final SecretHitlerClient client, Connection connection) {
         if (res) {
-            if (client.game.getPreferences().getString("clientToken", null) == null && token != null) {
-                client.game.getPreferences().putString("clientToken", token);
-                client.game.getPreferences().flush();
-            }
+            client.game.saveRelayToken(token);
 
             client.setRelay(true);
             Login login = new Login();

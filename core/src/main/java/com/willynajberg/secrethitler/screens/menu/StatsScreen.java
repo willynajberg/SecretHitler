@@ -75,7 +75,7 @@ public class StatsScreen extends MenuScreen {
                 game.getClient().connect(SecretHitler.RELAY_IP);
 
                 StatsRequest p = new StatsRequest();
-                p.token = game.getPreferences().getString("clientToken", null);
+                p.token = game.getRelayToken();
                 game.getClient().getClient().sendTCP(p);
             } catch (Exception e) {
                 e.printStackTrace();

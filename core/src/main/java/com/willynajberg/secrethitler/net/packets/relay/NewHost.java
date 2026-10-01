@@ -14,14 +14,10 @@ public class NewHost implements IRelayPacket {
     public void handle(final SecretHitlerServer server, int cid) {
         if (serverConnectionID != 0 && serverInfo.accessKey != null) {
             server.serverConnectionId = serverConnectionID;
+            server.game.saveRelayToken(token);
             server.game.getClient().connectRelay(serverInfo.accessKey,
                     server.game.getScreenManager().hostGameScreen.playerNameT.getText(),
                     server.game.getScreenManager().hostGameScreen.passwordT.getText());
-
-            if (server.game.getPreferences().getString("clientToken", null) == null && token != null) {
-                server.game.getPreferences().putString("clientToken", token);
-                server.game.getPreferences().flush();
-            }
         } else {
             server.game.runOnRenderThread(() -> {
                 server.game.setScreen(server.game.getScreenManager().statusScreen);

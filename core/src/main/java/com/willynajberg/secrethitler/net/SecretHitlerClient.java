@@ -55,7 +55,7 @@ public class SecretHitlerClient {
             if (decoded != null) address = decoded.getHostAddress();
         }
         final String destination = address;
-        final String token = game.getPreferences().getString("clientToken", null);
+        final String token = game.getRelayToken();
         connections.execute(() -> {
             if (destination != null && !destination.equals(SecretHitler.RELAY_IP)) {
                 try {
@@ -77,7 +77,7 @@ public class SecretHitlerClient {
 
     public void connectRelay(String address, String name, String password) {
         Gdx.app.postRunnable(() -> game.setScreen(game.getScreenManager().statusScreen));
-        String token = game.getPreferences().getString("clientToken", null);
+        String token = game.getRelayToken();
         connections.execute(() -> connectRelayNow(address, name, password, token));
     }
 
