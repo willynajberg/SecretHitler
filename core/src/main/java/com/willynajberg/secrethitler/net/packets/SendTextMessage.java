@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.net.Packets;
 import com.willynajberg.secrethitler.game.Player;

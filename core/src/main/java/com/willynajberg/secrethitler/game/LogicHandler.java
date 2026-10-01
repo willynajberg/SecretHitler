@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.game;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.Timer;
@@ -28,7 +27,7 @@ public class LogicHandler {
     public void addPlayer(final Player player) {
         players.put(player.getId(), player);
 
-        Gdx.app.postRunnable(() -> {
+        game.runOnRenderThread(() -> {
             game.getScreenManager().gameScreen.addPlayer(player);
             game.addChatMessage(null, game.f("playerConnected", player.name));
 
@@ -43,7 +42,7 @@ public class LogicHandler {
         final Player player = players.get(id);
         players.remove(id);
 
-        Gdx.app.postRunnable(() -> {
+        game.runOnRenderThread(() -> {
             game.getScreenManager().gameScreen.removePlayer(id);
             game.getScreenManager().gameScreen.addChatMessage(null, game.f("playerDisconnected", player.name));
 
@@ -95,7 +94,7 @@ public class LogicHandler {
             if (bans != null && bans[index] != null) {
                 game.getClient().connect(SecretHitler.RELAY_IP);
                 UnbanRequest packet = new UnbanRequest();
-                packet.token = game.getPreferences().getString("clientToken", null);
+                packet.token = game.getRelayToken();
                 packet.name = bans[index].name;
                 packet.id = index;
                 game.getClient().sendTCP(packet);
@@ -172,7 +171,7 @@ public class LogicHandler {
     public void newChancellor(final Player ply) {
         ply.isChancellor = true;
 
-        Gdx.app.postRunnable(() -> {
+        game.runOnRenderThread(() -> {
             game.getScreenManager().gameScreen.addChatMessage(null,
                     game.f("presidentNominated", ply.name));
 

@@ -1,10 +1,27 @@
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
+tasks.named('processResources').configure {
+	inputs.property('appVersion', project.version.toString())
+	filesMatching('version.txt') { expand(appVersion: project.version.toString()) }
+}
+
 dependencies {
 	api "com.badlogicgames.gdx:gdx:$gdxVersion"
 	api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
 	api "com.esotericsoftware:kryo:$kryoVersion"
 	api "com.kotcrab.vis:vis-ui:$visUiVersion"
 	api "com.github.crykn:kryonet:$kryoNetVersion"
+	testImplementation platform('org.junit:junit-bom:6.1.3')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'commons-codec:commons-codec:1.22.1'
 }
+
+// Compile the sibling protocol for an actual serialization compatibility check.
+// Override relayDir when validating a staged copy of the relay.
+def relaySources = rootProject.file(providers.gradleProperty('relayDir').getOrElse('../SecretHitlerRelay') + '/src/main/java')
+if (relaySources.isDirectory()) {
+	sourceSets.test.java.srcDir relaySources
+}
+tasks.named('test').configure { useJUnitPlatform() }

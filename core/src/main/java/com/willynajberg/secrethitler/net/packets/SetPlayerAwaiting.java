@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
@@ -17,7 +16,7 @@ public class SetPlayerAwaiting implements IPacket {
 
     @Override
     public void handle(SecretHitlerClient client, Connection connection) {
-        Gdx.app.postRunnable(() -> {
+        client.game.runOnRenderThread(() -> {
             Player ply = client.game.getLogicHandler().getPlayers().get(id);
 
             if (ply != null) {

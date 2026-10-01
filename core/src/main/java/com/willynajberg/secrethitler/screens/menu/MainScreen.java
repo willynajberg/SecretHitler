@@ -3,10 +3,8 @@ package com.willynajberg.secrethitler.screens.menu;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisTextButton;
@@ -41,13 +39,10 @@ public class MainScreen extends MenuScreen {
         root.row();
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainBig;
-        VisTextButton playButton = new VisTextButton(game.tu("play"));
+        VisTextButton playButton = menuButton(game.tu("play"));
         playButton.setFocusBorderEnabled(false);
-        playButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(game.getScreenManager().playGameScreen);
-            }
+        onClick(playButton, () -> {
+            game.setScreen(game.getScreenManager().playGameScreen);
         });
 
         if (firstShown) {
@@ -59,7 +54,7 @@ public class MainScreen extends MenuScreen {
         root.row();
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
-        VisTextButton statsButton = new VisTextButton(game.tu("stats"));
+        VisTextButton statsButton = menuButton(game.tu("stats"));
         statsButton.setFocusBorderEnabled(false);
 
         if (firstShown) {
@@ -67,17 +62,14 @@ public class MainScreen extends MenuScreen {
                     Actions.alpha(1f, 0.5f)));
         }
 
-        statsButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(game.getScreenManager().statsScreen);
-            }
+        onClick(statsButton, () -> {
+            game.setScreen(game.getScreenManager().statsScreen);
         });
 
         root.add(statsButton).pad(dipY(0.05f)).prefSize(dipX(3.75f), dipY(0.9f));
         root.row();
 
-        VisTextButton optButton = new VisTextButton(game.tu("options"));
+        VisTextButton optButton = menuButton(game.tu("options"));
         optButton.setFocusBorderEnabled(false);
 
         if (firstShown) {
@@ -85,23 +77,17 @@ public class MainScreen extends MenuScreen {
                     Actions.alpha(1f, 0.5f)));
         }
 
-        optButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(game.getScreenManager().optionsScreen);
-            }
+        onClick(optButton, () -> {
+            game.setScreen(game.getScreenManager().optionsScreen);
         });
 
         root.add(optButton).pad(dipY(0.05f)).prefSize(dipX(3.75f),  dipY(0.9f));
         root.row();
 
-        VisTextButton exitButton = new VisTextButton(game.tu("exit"));
+        VisTextButton exitButton = menuButton(game.tu("exit"));
         exitButton.setFocusBorderEnabled(false);
-        exitButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                Gdx.app.exit();
-            }
+        onClick(exitButton, () -> {
+            Gdx.app.exit();
         });
 
         if (firstShown) {
@@ -113,7 +99,7 @@ public class MainScreen extends MenuScreen {
         root.row();
 
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        VisLabel info = new VisLabel("Secret Hitler " + SecretHitler.VERSION + " © CC BY-NC-SA 4.0");
+        VisLabel info = new VisLabel("Secret Hitler " + game.getVersion() + " © CC BY-NC-SA 4.0");
         info.addAction(Actions.sequence(Actions.alpha(0f), Actions.delay(0.7f), Actions.alpha(0.9f, 0.5f)));
         root.add(info).padTop(dipY(0.05f));
 

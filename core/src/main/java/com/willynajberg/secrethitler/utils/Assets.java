@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.I18NBundle;
+import com.badlogic.gdx.Version;
 import com.kotcrab.vis.ui.VisUI;
 import com.willynajberg.secrethitler.SecretHitler;
 
@@ -23,7 +24,7 @@ public class Assets {
     public final AssetManager manager;
 
     public BitmapFont fontMain, fontMainSmall, fontMainBig, fontMainMedium, fontCourier,
-            fontRoboto, fontCourier2, fontRobotoSelectBox;
+            fontRoboto, fontCourier2, fontRobotoSelectBox, fontDialog;
 
     private I18NBundle locale;
 
@@ -45,6 +46,9 @@ public class Assets {
         manager.load("sounds/ding2.mp3", Sound.class);
         manager.load("sounds/type.wav", Sound.class);
 
+        // VisUI 1.5.9 checks for exactly 1.14.1; allow the 1.14.2 patch release.
+        // Keep the warning enabled for other libGDX versions.
+        VisUI.setSkipGdxVersionCheck("1.14.2".equals(Version.VERSION));
         VisUI.load(Gdx.files.internal("ui/visui/tinted/x1/tinted.json"));
 
         loadFonts();
@@ -87,9 +91,14 @@ public class Assets {
         params.size = dp(32f);
         fontMainBig = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("roboto.ttf"));
         params.size = dp(17f);
         fontRoboto = gen.generateFont(params);
+
+        // Dialog text uses physical density rather than the board's compact scale.
+        params.size = Math.max(1, Math.round(16f * GameDialogs.androidScale()));
+        fontDialog = gen.generateFont(params);
 
         if (Gdx.app.getType() == Application.ApplicationType.Android)
             params.size = dp(30f);
@@ -101,6 +110,7 @@ public class Assets {
         params.shadowOffsetY = 1;
         fontRobotoSelectBox = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime.ttf"));
         params.size = dp(16f);
         params.shadowColor = null;
@@ -109,8 +119,10 @@ public class Assets {
         params.color = new Color(0.1f, 0.1f, 0.1f, 1);
         fontCourier = gen.generateFont(params);
 
+        gen.dispose();
         gen = new FreeTypeFontGenerator(Gdx.files.internal("courierprime-italic.ttf"));
         fontCourier2 = gen.generateFont(params);
+        gen.dispose();
     }
 
     public I18NBundle getLocale() {
@@ -119,5 +131,9 @@ public class Assets {
 
     public void dispose() {
         manager.dispose();
+        for (BitmapFont font : new BitmapFont[] {fontMain, fontMainSmall, fontMainBig,
+                fontMainMedium, fontCourier, fontRoboto, fontCourier2, fontRobotoSelectBox, fontDialog}) {
+            if (font != null) font.dispose();
+        }
     }
 }

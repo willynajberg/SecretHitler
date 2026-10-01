@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.screens;
 
-import com.kotcrab.vis.ui.util.dialog.Dialogs;
 import com.willynajberg.secrethitler.SecretHitler;
 import com.willynajberg.secrethitler.screens.*;
 import com.willynajberg.secrethitler.screens.menu.*;
@@ -39,6 +38,7 @@ public class ScreenManager {
     }
 
     public void dispose() {
+        if (mainScreen == null) return;
         mainScreen.dispose();
         playGameScreen.dispose();
         hostGameScreen.dispose();

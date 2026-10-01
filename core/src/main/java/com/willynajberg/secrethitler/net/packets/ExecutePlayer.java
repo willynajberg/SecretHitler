@@ -1,6 +1,5 @@
 package com.willynajberg.secrethitler.net.packets;
 
-import com.badlogic.gdx.Gdx;
 import com.esotericsoftware.kryonet.Connection;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
@@ -24,7 +23,7 @@ public class ExecutePlayer implements IPacket {
 
     @Override
     public void handle(SecretHitlerClient client, Connection connection) {
-        Gdx.app.postRunnable(() -> {
+        client.game.runOnRenderThread(() -> {
             if (client.game.getScreenManager().gameScreen == null ||
                     client.game.getScreen() != client.game.getScreenManager().gameScreen) return;
 

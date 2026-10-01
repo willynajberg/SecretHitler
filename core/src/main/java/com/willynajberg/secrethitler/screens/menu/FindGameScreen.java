@@ -1,15 +1,9 @@
 package com.willynajberg.secrethitler.screens.menu;
 
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.kotcrab.vis.ui.VisUI;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisScrollPane;
@@ -43,51 +37,34 @@ public class FindGameScreen extends MenuScreen {
 
         VisLabel playerNameL = new VisLabel(game.t("yourName") + ":");
         playerNameT = new VisTextField(game.getPreferences().getString("last_player_name", game.t("defaultName")));
-        playerNameT.setOnscreenKeyboard(visible -> game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-            @Override
-            public void input(String text) {
-                playerNameT.setText(text);
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, playerNameT.getText(), false));
+        configureTextInput(playerNameT, false);
 
         serverList = new VisTable();
 
-        VisScrollPane scroll = new VisScrollPane(serverList);
+        ScrollPaneStyle scrollStyle = new ScrollPaneStyle(visSkin.get(ScrollPaneStyle.class));
+        scrollStyle.background = visSkin.getDrawable("server-list");
+        VisScrollPane scroll = new VisScrollPane(serverList, scrollStyle);
         scroll.setScrollingDisabled(true, false);
-        scroll.getStyle().background = visSkin.getDrawable("server-list");
 
         VisTable buttonContainer = new VisTable();
         buttonContainer.left();
 
-        updateButton = new VisTextButton(game.tu("updateList"));
-        updateButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                populateServerList();
-            }
+        updateButton = menuButton(game.tu("updateList"));
+        onClick(updateButton, () -> {
+            populateServerList();
         });
 
-        VisTextButton connectButton = new VisTextButton(game.tu("connectManually"));
-        connectButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().connectScreen);
-            }
+        VisTextButton connectButton = menuButton(game.tu("connectManually"));
+        onClick(connectButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().connectScreen);
         });
 
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.getScreenManager().playGameScreen.goingBack = true;
-                game.setScreen(game.getScreenManager().playGameScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            goingBack = false;
+            game.getScreenManager().playGameScreen.goingBack = true;
+            game.setScreen(game.getScreenManager().playGameScreen);
         });
 
         root.add(playerNameL).left().pad(dipY(0.05f));
@@ -160,14 +137,7 @@ public class FindGameScreen extends MenuScreen {
         stopUpdating();
 
         if (updateButton != null) {
-            updateButton.clearListeners();
             updateButton.setDisabled(false);
-            updateButton.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    populateServerList();
-                }
-            });
         }
     }
 
@@ -175,7 +145,6 @@ public class FindGameScreen extends MenuScreen {
         initServerList();
         showUpdating();
         game.getClient().startGameFinder();
-        updateButton.clearListeners();
         updateButton.setDisabled(true);
     }
 
@@ -192,15 +161,12 @@ public class FindGameScreen extends MenuScreen {
         serverList.add(passwordedL).pad(dipY(0.15f), dipY(0.05f), 0, dipY(0.05f));
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainSmall;
-        VisTextButton joinButton = new VisTextButton(game.t("connect"));
+        VisTextButton joinButton = menuButton(game.t("connect"));
 
-        joinButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getPreferences().putString("last_player_name", playerNameT.getText());
-                game.getPreferences().flush();
-                game.getClient().connect(address, playerNameT.getText(), "");
-            }
+        onClick(joinButton, () -> {
+            game.getPreferences().putString("last_player_name", playerNameT.getText());
+            game.getPreferences().flush();
+            game.getClient().connect(address, playerNameT.getText(), "");
         });
 
         serverList.add(joinButton).expandX().fillX().pad(dipY(0.15f), dipY(0.05f), 0, dipY(0.05f));

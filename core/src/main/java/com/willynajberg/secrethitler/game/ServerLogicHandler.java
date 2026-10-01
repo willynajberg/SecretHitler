@@ -50,10 +50,22 @@ public class ServerLogicHandler {
     private int specialElectionPrevPres = 0;
 
     private TimerTask forceVoteTask;
+    private volatile boolean disposed;
+
+    private abstract class ServerTask extends TimerTask {
+        @Override
+        public final void run() {
+            server.game.runOnRenderThread(() -> {
+                if (!disposed) execute();
+            });
+        }
+
+        protected abstract void execute();
+    }
 
     public ServerLogicHandler(final SecretHitlerServer server) {
         this.server = server;
-        this.t = new Timer();
+        this.t = new Timer("host-timer", true);
         this.playerList = new LinkedHashMap<>();
         initColors();
     }
@@ -114,11 +126,6 @@ public class ServerLogicHandler {
     }
 
     public void startGame() {
-        /*if (gameRepeatTask2 != null)
-            gameRepeatTask2.cancel();
-        if (gameRepeatTask != null)
-            gameRepeatTask.cancel();*/
-
         libEnacted = 0;
         fasEnacted = 0;
         gameOngoing = true;
@@ -133,9 +140,9 @@ public class ServerLogicHandler {
                 ((startingPlayers == 8 || startingPlayers == 7) ? 2 :
                 ((startingPlayers == 6 || startingPlayers == 5) ? 1 : 0)));
 
-        t.schedule(new TimerTask() {
+        t.schedule(new ServerTask() {
             @Override
-            public void run() {
+            protected void execute() {
                 if (getActivePlayers().size() < startingPlayers) return;
 
                 server.broadcastMessage("choosingPlayerRoles",
@@ -209,9 +216,9 @@ public class ServerLogicHandler {
             }
         }, 5000);
 
-        t.schedule(new TimerTask() {
+        t.schedule(new ServerTask() {
             @Override
-            public void run() {
+            protected void execute() {
                 if (getActivePlayers().size() < startingPlayers) return;
 
                 server.broadcastMessage("fascistsChosen",
@@ -220,9 +227,9 @@ public class ServerLogicHandler {
             }
         }, 6000);
 
-        t.schedule(new TimerTask() {
+        t.schedule(new ServerTask() {
             @Override
-            public void run() {
+            protected void execute() {
                 if (getActivePlayers().size() < startingPlayers) return;
 
                 Random r = new Random();
@@ -352,9 +359,10 @@ public class ServerLogicHandler {
             }
         }
 
-        forceVoteTask = new TimerTask() {
+        forceVoteTask = new ServerTask() {
             @Override
-            public void run() {
+            protected void execute() {
+                if (!voteOngoing) return;
                 for (Player player : playerList.values()) {
                     if (!player.isDead && !player.hasVoted && player.active) {
                         server.broadcastMessage("didntVote", player.name);
@@ -415,9 +423,9 @@ public class ServerLogicHandler {
             electionFailed();
         } else {
             if (getChancellor().roleId == SecretHitler.ROLE_HITLER && fasEnacted > 3) {
-                t.schedule(new TimerTask() {
+                t.schedule(new ServerTask() {
                     @Override
-                    public void run() {
+                    protected void execute() {
                         endGame(GameEnded.GameResult.FAS_WIN_ELECTED);
                     }
                 }, 3000);
@@ -604,28 +612,6 @@ public class ServerLogicHandler {
             failedElections = 0;
         }
 
-        /*if (gameResult != GameEnded.GameResult.PLAYER_LEFT) {
-            gameRepeatTask = new TimerTask() {
-                @Override
-                public void run() {
-                    if (playerList.size() == maxPlayers) {
-                        startGame();
-                    }
-                }
-            };
-
-            gameRepeatTask2 = new TimerTask() {
-                @Override
-                public void run() {
-                    broadcastMessage("gameEndNewGame");
-
-                    t.schedule(gameRepeatTask, 30000);
-                }
-            };
-
-            t.schedule(gameRepeatTask2, 10000);
-        }*/
-
         GameEnded p2 = new GameEnded();
         p2.gameResult = gameResult;
         server.sendTCP(0, p2);
@@ -634,9 +620,9 @@ public class ServerLogicHandler {
     public void doNextRound(final Player selectedCandidate) {
         server.broadcastMessage("placardToNextCandidate", (specialElectionPrevPres != 0) ? "lastElectionSpecial" : "");
 
-        t.schedule(new TimerTask() {
+        t.schedule(new ServerTask() {
             @Override
-            public void run() {
+            protected void execute() {
                 if (policyCount < 3) {
                     shuffleCards();
                 }
@@ -781,5 +767,11 @@ public class ServerLogicHandler {
         }
 
         return -1;
+    }
+
+    public void dispose() {
+        disposed = true;
+        t.cancel();
+        t.purge();
     }
 }

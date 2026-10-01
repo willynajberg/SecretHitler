@@ -1,33 +1,41 @@
 # SecretHitler
-An adaptation of the [Secret Hitler](https://www.secrethitler.com/) board game using [libGDX](https://libgdx.badlogicgames.com/).
 
-The game supports online and local multiplayer and works in a lobby like basis. Any player can act as a host of a new game, set a name for the game, a password and
-the maximum number of players, and wait for the required players to join them. A created game will be listed in the game's server browser, whether the host decided to
-host it locally or online, and it will have an access key assigned to it for easier connections with peers. The online connections are handled by a process running on 
-an external server, in a way that each connection has to go through this server, acting as an intermediary. This effectively avoids having to open ports when you want 
-to host an online game on your device.
+An adaptation of the [Secret Hitler](https://www.secrethitler.com/) board game using [libGDX](https://libgdx.com/), available for desktop (Windows, Linux, macOS) and Android.
 
-The game runs on Desktop (Windows, Linux, Mac OS X) and Android. iOS support will come in future.
+The game supports online and LAN multiplayer. Players can host a lobby, choose its name, password, and player limit, and join games through the server browser or an access key. Online games use [SecretHitlerRelay](https://github.com/willynajberg/SecretHitlerRelay) to connect players without requiring hosts to forward ports.
 
-## Building
+## Building and running
 
-If you are interested in downloading the source code and compiling it yourself, run the following commands:
+Install JDK 25 and set `JAVA_HOME`. Use the included Gradle wrapper; on Linux/macOS, replace `gradlew.bat` with `./gradlew`.
 
-#### Desktop
+### Desktop
 
-```
+```text
 git clone https://github.com/willynajberg/SecretHitler.git
 cd SecretHitler
-gradlew lwjgl3:jar
+gradlew.bat -PskipAndroid=true lwjgl3:run
 ```
 
-The generated JAR file will be under SecretHitler/desktop/build/libs
+To build an executable JAR:
 
+```text
+gradlew.bat -PskipAndroid=true lwjgl3:jar
+```
 
+The JAR is in `lwjgl3/build/libs/`. Run it with `java -jar <path-to-jar>`; on macOS, use `java -XstartOnFirstThread -jar <path-to-jar>`.
+
+### Android
+
+Install the Android SDK platform specified by `androidCompileSdk` in `gradle.properties`. Set `ANDROID_HOME` or `sdk.dir` in `local.properties` to the SDK location, then build:
+
+```text
+gradlew.bat android:assembleDebug
+```
+
+Install the APK from `android/build/outputs/apk/debug/android-debug.apk`.
 
 ## Credits and license
 
-Secret Hitler was created by Max Temkin, Mike Boxleiter, Tommy Maranges, and Mac Schubert.
-Secret Hitler is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Secret Hitler was created by Max Temkin, Mike Boxleiter, Tommy Maranges, and Mac Schubert. It is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-Credits to badlogicgames for the framework [libGDX](https://libgdx.badlogicgames.com/) and EsotericSoftware for [kryonet](https://github.com/EsotericSoftware/kryonet).
+Credits to badlogicgames for [libGDX](https://libgdx.com/) and EsotericSoftware for [KryoNet](https://github.com/EsotericSoftware/kryonet).

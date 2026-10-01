@@ -3,7 +3,9 @@ package com.willynajberg.secrethitler;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
-import com.badlogic.gdx.utils.I18NBundle;
+import com.badlogic.gdx.Screen;
+import com.willynajberg.secrethitler.screens.GameScreen;
+import java.util.function.Consumer;
 import com.badlogic.gdx.utils.Timer;
 import com.esotericsoftware.minlog.Log;
 import com.kotcrab.vis.ui.VisUI;
@@ -11,18 +13,17 @@ import com.willynajberg.secrethitler.game.LogicHandler;
 import com.willynajberg.secrethitler.game.Player;
 import com.willynajberg.secrethitler.net.SecretHitlerClient;
 import com.willynajberg.secrethitler.net.SecretHitlerServer;
+import com.willynajberg.secrethitler.net.RelayTokens;
 import com.willynajberg.secrethitler.screens.ScreenManager;
-import com.willynajberg.secrethitler.screens.menu.MainScreen;
 import com.willynajberg.secrethitler.screens.SplashScreen;
 import com.willynajberg.secrethitler.utils.Assets;
 import com.willynajberg.secrethitler.utils.IKeyboardController;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class SecretHitler extends Game {
-	public static final String VERSION = "1.0.1";
 	public static final int V_WIDTH = 1280, V_HEIGHT = 720;
 	public static final int NET_PORT_TCP = 46730, NET_PORT_UDP = 46730;
-	public static final String RELAY_IP = "52.31.149.175";
+	public static final String RELAY_IP = "127.0.0.1";
 	public static final String PREFS_NAME = "secretHitlerPrefs";
 
 	public static final byte ROLE_LIBERAL = 0;
@@ -39,22 +40,40 @@ public class SecretHitler extends Game {
 	private SecretHitlerServer server;
 
 	private Assets assets;
+	private String version;
 	private Preferences preferences;
+	private RelayTokens relayTokens;
 	private ScreenManager screenManager;
 	private LogicHandler logicHandler;
+	private Thread renderThread;
 	private final IKeyboardController keyboardController;
+	private final Consumer<Boolean> screenAwake;
 
 	public int localPlayerId;
 
 	public SecretHitler(final IKeyboardController keyboardController) {
+		this(keyboardController, awake -> {});
+	}
+
+	public SecretHitler(final IKeyboardController keyboardController, Consumer<Boolean> screenAwake) {
 		Log.set(Log.LEVEL_NONE);
 		this.keyboardController = keyboardController;
+		this.screenAwake = screenAwake;
+	}
+
+	@Override
+	public void setScreen(Screen screen) {
+		super.setScreen(screen);
+		screenAwake.accept(screen instanceof GameScreen);
 	}
 
 	@Override
 	public void create() {
+		version = Gdx.files.classpath("version.txt").readString("UTF-8").trim();
+		renderThread = Thread.currentThread();
 		assets = new Assets(this);
 		preferences = Gdx.app.getPreferences(PREFS_NAME);
+		relayTokens = new RelayTokens(preferences);
 		screenManager = new ScreenManager(this);
 
 		Gdx.app.postRunnable(() -> {
@@ -97,16 +116,30 @@ public class SecretHitler extends Game {
 	}
 
 	public void addChatMessage(final Player player, final String msg) {
-		Gdx.app.postRunnable(() -> screenManager.gameScreen.addChatMessage(player, msg));
+		runOnRenderThread(() -> screenManager.gameScreen.addChatMessage(player, msg));
 	}
 
 	public void throwError(String error) {
-		screenManager.statusScreen.throwError(t(error));
+		runOnRenderThread(() -> screenManager.statusScreen.throwError(t(error)));
+	}
+
+	public void runOnRenderThread(Runnable action) {
+		if (Thread.currentThread() == renderThread) action.run();
+		else Gdx.app.postRunnable(action);
+	}
+
+	public void reloadScreens() {
+		setScreen(null);
+		screenManager.dispose();
+		screenManager.init();
+		setScreen(screenManager.mainScreen);
 	}
 
 	public Assets getAssets() {
 		return assets;
 	}
+
+	public String getVersion() { return version; }
 
 	public String t(String key) {
 		return assets.getLocale().get(key) != null ? assets.getLocale().get(key) : key;
@@ -127,6 +160,10 @@ public class SecretHitler extends Game {
 	public Preferences getPreferences() {
 		return preferences;
 	}
+
+	public String getRelayToken() { return relayTokens.get(RELAY_IP, NET_PORT_TCP); }
+
+	public void saveRelayToken(String token) { relayTokens.save(RELAY_IP, NET_PORT_TCP, token); }
 
 	public ScreenManager getScreenManager() {
 		return screenManager;
@@ -152,10 +189,12 @@ public class SecretHitler extends Game {
 
 	@Override
 	public void dispose() {
+		screenAwake.accept(false);
 		super.dispose();
-		client.getClient().close();
-		assets.dispose();
+		if (client != null) client.dispose();
+		if (server != null) server.close();
 		screenManager.dispose();
 		VisUI.dispose();
+		assets.dispose();
 	}
 }

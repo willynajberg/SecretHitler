@@ -1,12 +1,7 @@
 package com.willynajberg.secrethitler.screens.menu;
 
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisTextButton;
 import com.kotcrab.vis.ui.widget.VisTextField;
@@ -41,19 +36,17 @@ public class StatusScreen extends MenuScreen {
         visSkin.get(VisTextField.VisTextFieldStyle.class).font = game.getAssets().fontRoboto;
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
 
-        backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getScreenManager().findGameScreen.goingBack = true;
-                game.setScreen(game.getScreenManager().findGameScreen);
-            }
+        backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            game.getScreenManager().findGameScreen.goingBack = true;
+            game.setScreen(game.getScreenManager().findGameScreen);
         });
 
         bg.addAction(Actions.moveBy(-150, 0));
     }
 
     public void showBackButton() {
+        if (backButton.getParent() != null) return;
         root.row();
         root.add(backButton).fillX().pad(dipY(0.05f));
     }
@@ -62,31 +55,15 @@ public class StatusScreen extends MenuScreen {
         VisTextField password = new VisTextField("");
         password.setMessageText(game.t("password"));
         password.setPasswordMode(true);
-        password.setOnscreenKeyboard(new TextField.OnscreenKeyboard() {
-            @Override
-            public void show(boolean visible) {
-                game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-                    @Override
-                    public void input(String text) {
-                        password.setText(text);
-                    }
-
-                    @Override
-                    public void canceled() {}
-                }, password.getText(), true);
-            }
-        });
+        configureTextInput(password, true);
 
         root.row();
         root.add(password).fillX().pad(dipY(0.05f), dipY(0.05f), 0, dipY(0.05f))
                 .prefHeight(dipY(0.77f));
 
-        VisTextButton confirm = new VisTextButton(game.tu("confirm"));
-        confirm.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                //game.connectClient(address, name, password.getText());
-            }
+        VisTextButton confirm = menuButton(game.tu("confirm"));
+        onClick(confirm, () -> {
+            game.getClient().connect(address, name, password.getText());
         });
 
         root.row();

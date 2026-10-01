@@ -4,15 +4,9 @@ import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.List;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.kotcrab.vis.ui.VisUI;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisSelectBox;
 import com.kotcrab.vis.ui.widget.VisTable;
@@ -83,47 +77,36 @@ public class OptionsScreen extends MenuScreen {
         }
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().mainScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().mainScreen);
         });
 
-        VisTextButton bansButton = new VisTextButton(game.tu("bans"));
-        bansButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.setScreen(game.getScreenManager().bansScreen);
-            }
+        VisTextButton bansButton = menuButton(game.tu("bans"));
+        onClick(bansButton, () -> {
+            goingBack = false;
+            game.setScreen(game.getScreenManager().bansScreen);
         });
 
-        VisTextButton applyButton = new VisTextButton(game.tu("apply"));
-        applyButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                goingBack = false;
-                game.getPreferences().putString("language", localesList.get(box.getSelectedIndex()));
-                game.getAssets().initLocale();
+        VisTextButton applyButton = menuButton(game.tu("apply"));
+        onClick(applyButton, () -> {
+            goingBack = false;
+            game.getPreferences().putString("language", localesList.get(box.getSelectedIndex()));
+            game.getAssets().initLocale();
 
-                if (displayMode != null) {
-                    game.getPreferences().putBoolean("fullscreen", displayMode.getSelectedIndex() == 1);
+            if (displayMode != null) {
+                game.getPreferences().putBoolean("fullscreen", displayMode.getSelectedIndex() == 1);
 
-                    if (displayMode.getSelectedIndex() == 1) {
-                        Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
-                    } else {
-                        Gdx.graphics.setWindowedMode(SecretHitler.V_WIDTH, SecretHitler.V_HEIGHT);
-                    }
+                if (displayMode.getSelectedIndex() == 1) {
+                    Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+                } else {
+                    Gdx.graphics.setWindowedMode(SecretHitler.V_WIDTH, SecretHitler.V_HEIGHT);
                 }
-
-                game.getPreferences().flush();
-                game.getScreenManager().dispose();
-                VisUI.dispose();
-                game.load();
             }
+
+            game.getPreferences().flush();
+            game.reloadScreens();
         });
 
 

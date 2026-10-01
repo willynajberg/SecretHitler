@@ -1,10 +1,8 @@
 package com.willynajberg.secrethitler.screens.menu;
 
 import com.badlogic.gdx.math.Interpolation;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.Timer;
 import com.kotcrab.vis.ui.widget.VisLabel;
@@ -36,13 +34,10 @@ public class BansScreen extends MenuScreen {
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
         
-        VisTextButton backButton = new VisTextButton(game.tu("back"));
-        backButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getScreenManager().optionsScreen.goingBack = true;
-                game.setScreen(game.getScreenManager().optionsScreen);
-            }
+        VisTextButton backButton = menuButton(game.tu("back"));
+        onClick(backButton, () -> {
+            game.getScreenManager().optionsScreen.goingBack = true;
+            game.setScreen(game.getScreenManager().optionsScreen);
         });
 
         root.add(localL).pad(dipY(0.05f));
@@ -94,19 +89,16 @@ public class BansScreen extends MenuScreen {
         banList.add(numPlayersL).pad(dipY(0.15f), dipY(0.05f), 0, dipY(0.05f));
 
         skin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainSmall;
-        VisTextButton unbanButton = new VisTextButton(game.t("delete"));
-        unbanButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                game.getLogicHandler().unbanPlayer(i);
+        VisTextButton unbanButton = menuButton(game.t("delete"));
+        onClick(unbanButton, () -> {
+            game.getLogicHandler().unbanPlayer(i);
 
-                Timer.schedule(new Timer.Task() {
-                    @Override
-                    public void run() {
-                        initBans();
-                    }
-                }, 0.3f);
-            }
+            schedule(new Timer.Task() {
+                @Override
+                public void run() {
+                    initBans();
+                }
+            }, 0.3f);
         });
         skin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMain;
         banList.add(unbanButton).expandX().fillX().pad(dipY(0.15f), dipY(0.05f), 0, dipY(0.05f));

@@ -1,4 +1,7 @@
 ## Gradle
+.tools/
+.gradle-local/
+.relay-staging/
 .gradle
 gradle-app.setting
 build/

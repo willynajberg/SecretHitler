@@ -18,11 +18,16 @@ import com.willynajberg.secrethitler.utils.Encoder;
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.util.Timer;
+import java.util.UUID;
 
 public class SecretHitlerServer {
     public final SecretHitler game;
     private final ServerLogicHandler logicHandler;
+    private final String discoveryId = UUID.randomUUID().toString();
+
+    public String getDiscoveryId() {
+        return discoveryId;
+    }
 
     private Server server;
     private Client relayServer;
@@ -62,9 +67,10 @@ public class SecretHitlerServer {
                 }
 
                 try {
-                    final DatagramSocket socket = new DatagramSocket();
+                    try (DatagramSocket socket = new DatagramSocket()) {
                     socket.connect(InetAddress.getByName("8.8.8.8"), 10002);
                     localAccessKey = Encoder.encode(socket.getLocalAddress());
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -84,7 +90,7 @@ public class SecretHitlerServer {
                     serverInfo.maxPlayers = numPlayers;
                     serverInfo.passworded = Packets.isValid(password);
                     packet.serverInfo = serverInfo;
-                    packet.token = game.getPreferences().getString("clientToken", null);
+                    packet.token = game.getRelayToken();
 
                     relayServer.sendTCP(packet);
                 } catch (Exception e) {
@@ -140,7 +146,7 @@ public class SecretHitlerServer {
             StatsRequest p = new StatsRequest();
             p.id = getLogicHandler().getPlayerConnectionId(player);
             p.sendTo = requester;
-            p.token = game.getPreferences().getString("clientToken", null);
+            p.token = game.getRelayToken();
             relayServer.sendTCP(p);
         }
     }
@@ -173,14 +179,28 @@ public class SecretHitlerServer {
     }
 
     public void close() {
-        if (relayServer != null)
-            relayServer.close();
-        if (server != null)
-            server.close();
+        logicHandler.dispose();
+        try {
+            if (relayServer != null) {
+                relayServer.stop();
+                relayServer.dispose();
+            }
+            if (server != null) {
+                server.stop();
+                server.dispose();
+            }
+        } catch (IOException e) {
+            com.badlogic.gdx.Gdx.app.error("Network", "Could not dispose server", e);
+        }
     }
 
     public Player getHost() {
         return logicHandler.getPlayerById(this.hostPlayerId);
+    }
+
+    public boolean isHostConnection(int connectionId) {
+        return game.getClient() != null && game.getClient().getClient().isConnected()
+                && game.getClient().getClient().getID() == connectionId;
     }
 
     public Client getRelayServer() {

@@ -1,7 +1,6 @@
 package com.willynajberg.secrethitler.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
@@ -9,11 +8,11 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Timer;
 import com.kotcrab.vis.ui.util.dialog.ConfirmDialogListener;
-import com.kotcrab.vis.ui.util.dialog.Dialogs;
+import com.willynajberg.secrethitler.utils.GameDialogs;
 import com.kotcrab.vis.ui.widget.VisDialog;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
@@ -51,7 +50,7 @@ public class GameScreen extends SecretHitlerScreen {
     private VisImage card;
 
     private VisTable dimBackground, popups, top, topLeft, topRight, boardContainer, chatBox, bottomLeft;
-    public VerticalGroup messages;
+    private VisTable messages;
     private VisScrollPane chatScroll;
     public FasBoard fasBoard;
     public LibBoard libBoard;
@@ -129,17 +128,23 @@ public class GameScreen extends SecretHitlerScreen {
         chatBox.setBackground("chatbox-bg");
         root.add(chatBox).left().expandX().fill().maxHeight(boardContainer.getHeight());
 
-        messages = new VerticalGroup();
-        messages.left();
+        messages = new VisTable();
+        messages.top().left();
         messages.pad(dipY(0.05f), dipY(0.05f), 0, dipY(0.05f));
 
         root.pack();
 
-        chatScroll = new VisScrollPane(messages);
-        chatScroll.getStyle().background = visSkin.getDrawable("chat-rect");
+        ScrollPaneStyle chatStyle = new ScrollPaneStyle(visSkin.get(ScrollPaneStyle.class));
+        chatStyle.background = visSkin.getDrawable("chat-rect");
+        chatStyle.vScroll = visSkin.newDrawable("scroll");
+        chatStyle.vScrollKnob = visSkin.newDrawable("scroll-knob-vertical");
+        chatStyle.vScroll.setMinWidth(dipY(0.12f));
+        chatStyle.vScrollKnob.setMinWidth(dipY(0.12f));
+        chatScroll = new VisScrollPane(messages, chatStyle);
+        chatScroll.setFadeScrollBars(false);
         chatScroll.setScrollingDisabled(true, false);
         chatBox.add(chatScroll).expand().fill().pad(dipY(0.1f), dipY(0.1f),
-                0, dipY(0.05f)).maxWidth(chatBox.getWidth() - (dipY(0.2f)));
+                0, dipY(0.05f));
 
         final VisTextField textInput = new VisTextField("");
         textInput.setMessageText(game.t("typeToChat"));
@@ -151,17 +156,10 @@ public class GameScreen extends SecretHitlerScreen {
             }
         });
 
-        textInput.setOnscreenKeyboard(visible -> game.getKeyboardController().showKeyboardText(new Input.TextInputListener() {
-            @Override
-            public void input(String text) {
-                game.getClient().sendChatMessage(text);
-                textInput.setText("");
-            }
-
-            @Override
-            public void canceled() {
-            }
-        }, textInput.getText(), false));
+        configureTextInput(textInput, false, text -> {
+            game.getClient().sendChatMessage(text);
+            textInput.setText("");
+        });
 
         chatBox.row();
         chatBox.add(textInput).bottom().expandX().fillX()
@@ -224,7 +222,7 @@ public class GameScreen extends SecretHitlerScreen {
             public void clicked(InputEvent event, float x, float y) {
                 visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                 visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                Dialogs.showConfirmDialog(stage, game.t("disconnecting"), game.t("confirmDisconnect"),
+                GameDialogs.showConfirmDialog(game, stage, game.t("disconnecting"), game.t("confirmDisconnect"),
                         new String[]{game.t("yes"), game.t("no")},
                         new Integer[]{0, 1},
                         result -> {
@@ -321,10 +319,9 @@ public class GameScreen extends SecretHitlerScreen {
                 game.getAssets().fontCourier2;
         VisLabel message = new VisLabel((player != null ? player.name + ": " : "") + msg);
         message.setWrap(true);
-        Container<VisLabel> container = new Container<>(message);
-        container.width(chatBox.getWidth() - dipY(0.2f));
-        messages.addActor(container);
-        Timer.schedule(new Timer.Task() {
+        messages.add(message).growX().fillX().left();
+        messages.row();
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 chatScroll.scrollTo(0, 0, 0, 0);
@@ -400,7 +397,7 @@ public class GameScreen extends SecretHitlerScreen {
                         Actions.moveBy(secretRole1.getWidth() / 2 - dipX(0.1f),
                                 0, 0.75f, Interpolation.pow5In))));
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 popups.removeActor(secretRole1);
@@ -416,7 +413,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 1.75f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 dimBackground.addAction(Actions.alpha(0f, 0.5f));
@@ -427,7 +424,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 3f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 popups.removeActor(secretRole2);
@@ -459,7 +456,7 @@ public class GameScreen extends SecretHitlerScreen {
         party1.addAction(Actions.sequence(Actions.fadeOut(0), Actions.fadeIn(0.5f), Actions.delay(0.5f),
                 Actions.parallel(Actions.sizeTo(0, party1.getHeight(), 0.75f, Interpolation.pow5In),
                         Actions.moveBy(party1.getWidth() / 2, 0, 0.75f, Interpolation.pow5In))));
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party1.remove();
@@ -474,7 +471,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 1.75f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party2.addAction(Actions.parallel(Actions.sizeTo(partyButton.getWidth(), partyButton.getHeight(),
@@ -483,7 +480,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 3f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 party2.remove();
@@ -505,7 +502,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmChancellor", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -567,7 +564,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         });
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 float origX = ja.getX(), origY = ja.getY();
@@ -578,7 +575,7 @@ public class GameScreen extends SecretHitlerScreen {
             }
         }, 0.1f);
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 float origX = nein.getX(), origY = nein.getY();
@@ -601,7 +598,7 @@ public class GameScreen extends SecretHitlerScreen {
                     Actions.moveTo(ja.getX(), -ja.getHeight(), 0.75f, Interpolation.pow5In)));
         }
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 Gdx.app.postRunnable(() -> {
@@ -720,7 +717,7 @@ public class GameScreen extends SecretHitlerScreen {
             bottomLeft.pack();
 
             // this is really weird but it's the only way I found to avoid strange glitches when moving the policy buttons:
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policyButton.setX(policyButton.getX());
@@ -768,7 +765,7 @@ public class GameScreen extends SecretHitlerScreen {
                 });
             }
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.setVisible(true);
@@ -778,7 +775,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 0.25f * (i + 1));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.remove();
@@ -835,7 +832,7 @@ public class GameScreen extends SecretHitlerScreen {
         policyCard.addAction(Actions.parallel(Actions.moveTo(boardContainer.getX() + slot[0],
                 boardContainer.getY() +slot[1], 0.75f, Interpolation.smoother)));
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 policyCard.remove();
@@ -889,7 +886,7 @@ public class GameScreen extends SecretHitlerScreen {
 
             final int[] slot = drawPile.getCardSlot();
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.setVisible(true);
@@ -903,7 +900,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 0.25f * (i + 1));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     policy.addAction(Actions.parallel(Actions.moveTo(slot[0], slot[1], 0.75f, Interpolation.smoother),
@@ -912,7 +909,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5f + (0.25f * (i + 1)));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     popups.removeActor(policy);
@@ -921,7 +918,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5.75f + (0.25f * (i + 1)));
         }
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 game.getLogicHandler().getPresident().awaitingAction = false;
@@ -943,7 +940,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmExamine", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -981,7 +978,7 @@ public class GameScreen extends SecretHitlerScreen {
                     Actions.parallel(Actions.alpha(1, 0.3f), Actions.moveTo(x2, y2, 0.75f, Interpolation.smoother),
                             Actions.sizeTo(width2, height2, 0.75f, Interpolation.smoother))));
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     dimBackground.addAction(Actions.alpha(0f, 0.5f));
@@ -991,7 +988,7 @@ public class GameScreen extends SecretHitlerScreen {
                 }
             }, 5f);
 
-            Timer.schedule(new Timer.Task() {
+            schedule(new Timer.Task() {
                 @Override
                 public void run() {
                     popups.removeActor(party);
@@ -1014,7 +1011,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmSuccessor", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -1042,7 +1039,7 @@ public class GameScreen extends SecretHitlerScreen {
 
                     visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                     visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                    Dialogs.showConfirmDialog(stage, game.t("confirmSelection"),
+                    GameDialogs.showConfirmDialog(game, stage, game.t("confirmSelection"),
                             game.f("confirmExecution", ply.name),
                             new String[]{game.t("confirm"), game.t("cancel")},
                             new Integer[]{0, 1},
@@ -1079,7 +1076,7 @@ public class GameScreen extends SecretHitlerScreen {
                     if (playerTable.ply.roleId == SecretHitler.ROLE_HITLER) {
                         playerTable.revealRole();
                     } else {
-                        Timer.schedule(new Timer.Task() {
+                        schedule(new Timer.Task() {
                             @Override
                             public void run() {
                                 playerTable.revealRole();
@@ -1095,7 +1092,7 @@ public class GameScreen extends SecretHitlerScreen {
                     if (playerTable.ply.roleId == SecretHitler.ROLE_HITLER) {
                         playerTable.revealRole();
                     } else {
-                        Timer.schedule(new Timer.Task() {
+                        schedule(new Timer.Task() {
                             @Override
                             public void run() {
                                 playerTable.revealRole();
@@ -1112,7 +1109,7 @@ public class GameScreen extends SecretHitlerScreen {
             default:
         }
 
-        Timer.schedule(new Timer.Task() {
+        schedule(new Timer.Task() {
             @Override
             public void run() {
                 libBoard.clearPolicies();
@@ -1153,7 +1150,7 @@ public class GameScreen extends SecretHitlerScreen {
 
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        Dialogs.showConfirmDialog(stage, game.t("playerMenu"), game.f("playerMenuOf", player.name),
+        GameDialogs.showConfirmDialog(game, stage, game.t("playerMenu"), game.f("playerMenuOf", player.name),
                 options.values().toArray(new String[]{}), options.keySet().toArray(new Integer[]{}),
                 result -> {
                     switch (result) {
@@ -1163,7 +1160,7 @@ public class GameScreen extends SecretHitlerScreen {
                         case 1:
                             visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                             visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                            Dialogs.showConfirmDialog(stage, game.t("confirm"),
+                            GameDialogs.showConfirmDialog(game, stage, game.t("confirm"),
                                     game.f("confirmBanPlayer", player.name),
                                     new String[]{game.t("yes"), game.t("no")},
                                     new Integer[]{0, 1},
@@ -1179,7 +1176,7 @@ public class GameScreen extends SecretHitlerScreen {
                         case 2:
                             visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
                             visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-                            Dialogs.showConfirmDialog(stage, game.t("confirm"),
+                            GameDialogs.showConfirmDialog(game, stage, game.t("confirm"),
                                     game.f("confirmKickPlayer", player.name),
                                     new String[]{game.t("yes"), game.t("no")},
                                     new Integer[]{0, 1},
@@ -1200,7 +1197,7 @@ public class GameScreen extends SecretHitlerScreen {
     public void showPlayerStats(Player player) {
         visSkin.get(VisTextButton.VisTextButtonStyle.class).font = game.getAssets().fontMainMedium;
         visSkin.get(Label.LabelStyle.class).font = game.getAssets().fontRoboto;
-        statsDialog = Dialogs.showOKDialog(stage, game.f("playerStatsFor", player.name), "...");
+        statsDialog = GameDialogs.showOKDialog(game, stage, game.f("playerStatsFor", player.name), "...");
 
         PlayerStatsRequest p = new PlayerStatsRequest();
         p.id = player.getId();
