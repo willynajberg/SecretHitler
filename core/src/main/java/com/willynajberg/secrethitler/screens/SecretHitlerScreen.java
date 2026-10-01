@@ -34,7 +34,7 @@ public abstract class SecretHitlerScreen implements Screen {
         this.game = game;
         stage = new Stage();
 
-        textures = game.getAssets().manager.get("textures/textures.atlas", TextureAtlas.class);
+        textures = game.getAssets().getTextures();
         visSkin = VisUI.getSkin();
         skin = game.getAssets().manager.get("ui/main/uiskin.json", Skin.class);
     }

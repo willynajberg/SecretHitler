@@ -1,0 +1,124 @@
+cards.png
+size: 1024, 1424
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+draw
+  rotate: false
+  xy: 1, 1
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+discard
+  rotate: false
+  xy: 257, 1
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+fascist
+  rotate: false
+  xy: 513, 1
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+liberal
+  rotate: false
+  xy: 769, 1
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+fascist-r
+  rotate: false
+  xy: 1, 357
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+liberal-r
+  rotate: false
+  xy: 257, 357
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+sh-r
+  rotate: false
+  xy: 513, 357
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+party
+  rotate: false
+  xy: 769, 357
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+secret-role
+  rotate: false
+  xy: 1, 713
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+policy
+  rotate: false
+  xy: 296, 763
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+fas-article
+  rotate: false
+  xy: 552, 763
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+lib-article
+  rotate: false
+  xy: 808, 763
+  size: 176, 254
+  orig: 176, 254
+  offset: 0, 0
+  index: -1
+vote
+  rotate: false
+  xy: 1, 1069
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+ja
+  rotate: false
+  xy: 257, 1069
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+nein
+  rotate: false
+  xy: 513, 1069
+  size: 254, 354
+  orig: 254, 354
+  offset: 0, 0
+  index: -1
+president
+  rotate: false
+  xy: 831, 1160
+  size: 70, 23
+  orig: 70, 23
+  offset: 0, 0
+  index: -1
+chancellor
+  rotate: false
+  xy: 831, 1210
+  size: 70, 23
+  orig: 70, 23
+  offset: 0, 0
+  index: -1

@@ -1,7 +1,6 @@
 package com.willynajberg.secrethitler.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -17,7 +16,7 @@ public class PartyButton extends Actor {
     private boolean isHidden, canClick;
 
     public PartyButton(TextureRegion partyTex, Assets assets) {
-        tex = assets.manager.get("textures/textures.atlas", TextureAtlas.class).findRegion("party");
+        tex = assets.getTextures().findRegion("party");
         this.partyTex = partyTex;
         isHidden = false;
         canClick = true;

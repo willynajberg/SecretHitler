@@ -29,11 +29,11 @@ public class FasBoard extends Actor {
 
     public void loadTex(int players, Assets assets) {
         if (players == 5 || players == 6)
-            tex = assets.manager.get("textures/fas-board-1.png", Texture.class);
+            tex = assets.manager.get(assets.texturePath("fas-board-1.png"), Texture.class);
         else if (players == 7 || players == 8)
-            tex = assets.manager.get("textures/fas-board-2.png", Texture.class);
+            tex = assets.manager.get(assets.texturePath("fas-board-2.png"), Texture.class);
         else if (players == 9 || players == 10)
-            tex = assets.manager.get("textures/fas-board-3.png", Texture.class);
+            tex = assets.manager.get(assets.texturePath("fas-board-3.png"), Texture.class);
     }
 
     public void addPolicy() { policies++; }

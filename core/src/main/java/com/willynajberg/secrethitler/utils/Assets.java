@@ -39,6 +39,16 @@ public class Assets {
         manager.load("textures/fas-board-1.png", Texture.class);
         manager.load("textures/fas-board-2.png", Texture.class);
         manager.load("textures/fas-board-3.png", Texture.class);
+        for (String language : new String[] {"es", "pl"}) {
+            for (String name : new String[] {"cards.atlas", "background.png", "lib-board.png", "fas-board-1.png",
+                    "fas-board-2.png", "fas-board-3.png"}) {
+                String path = "textures/" + language + "/" + name;
+                if (Gdx.files.internal(path).exists()) {
+                    if (name.endsWith(".atlas")) manager.load(path, TextureAtlas.class);
+                    else manager.load(path, Texture.class);
+                }
+            }
+        }
         manager.load("ui/visui/uiskin.json", Skin.class);
         manager.load("ui/main/uiskin.json", Skin.class);
 
@@ -127,6 +137,35 @@ public class Assets {
 
     public I18NBundle getLocale() {
         return locale;
+    }
+
+    public String texturePath(String name) {
+        String path = "textures/" + locale.getLocale().getLanguage() + "/" + name;
+        return Gdx.files.internal(path).exists() ? path : "textures/" + name;
+    }
+
+    public TextureAtlas getTextures() {
+        TextureAtlas original = manager.get("textures/textures.atlas", TextureAtlas.class);
+        String path = texturePath("cards.atlas");
+        if (!manager.isLoaded(path)) return original;
+
+        TextureAtlas translated = manager.get(path, TextureAtlas.class);
+        String backgroundPath = texturePath("background.png");
+        if (translated.findRegion("background") == null && manager.isLoaded(backgroundPath)) {
+            Texture background = manager.get(backgroundPath, Texture.class);
+            background.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            TextureAtlas.AtlasRegion region = new TextureAtlas.AtlasRegion(background, 0, 0,
+                    background.getWidth(), background.getHeight());
+            region.name = "background";
+            translated.getRegions().add(region);
+        }
+        // Share unchanged regions; their textures remain owned by the original atlas.
+        for (TextureAtlas.AtlasRegion region : original.getRegions()) {
+            if (translated.findRegion(region.name) == null) {
+                translated.getRegions().add(new TextureAtlas.AtlasRegion(region));
+            }
+        }
+        return translated;
     }
 
     public void dispose() {

@@ -24,4 +24,7 @@ def relaySources = rootProject.file(providers.gradleProperty('relayDir').getOrEl
 if (relaySources.isDirectory()) {
 	sourceSets.test.java.srcDir relaySources
 }
-tasks.named('test').configure { useJUnitPlatform() }
+tasks.named('test').configure {
+    useJUnitPlatform()
+    inputs.dir(rootProject.file('assets/textures'))
+}

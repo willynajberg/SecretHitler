@@ -28,7 +28,7 @@ public class LibBoard extends Actor {
     };
 
     public LibBoard(Assets assets, TextureAtlas textures) {
-        tex = assets.manager.get("textures/lib-board.png", Texture.class);
+        tex = assets.manager.get(assets.texturePath("lib-board.png"), Texture.class);
         tex.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         policyTex = textures.findRegion("lib-article");
         electionTex = textures.findRegion("cross");
