@@ -32,6 +32,10 @@ public class SecretHitlerServer {
     private Server server;
     private Client relayServer;
 
+    boolean isRelayConnection(Connection connection) {
+        return connection == relayServer;
+    }
+
     private boolean isLocal;
     private String localAccessKey;
 
@@ -82,7 +86,7 @@ public class SecretHitlerServer {
                     Packets.registerPackets(relayServer);
                     relayServer.addListener(new RelayServerListener(this));
                     relayServer.start();
-                    relayServer.connect(5000, SecretHitler.RELAY_IP, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
+                    relayServer.connect(5000, SecretHitler.RELAY_HOST, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
 
                     NewHost packet = new NewHost();
                     Packets.ServerInfo serverInfo = new Packets.ServerInfo();

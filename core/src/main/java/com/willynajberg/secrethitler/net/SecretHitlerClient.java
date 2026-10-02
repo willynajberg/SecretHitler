@@ -57,7 +57,7 @@ public class SecretHitlerClient {
         final String destination = address;
         final String token = game.getRelayToken();
         connections.execute(() -> {
-            if (destination != null && !destination.equals(SecretHitler.RELAY_IP)) {
+            if (destination != null && !destination.equals(SecretHitler.RELAY_HOST)) {
                 try {
                     connect(destination);
                     Login login = new Login();
@@ -83,7 +83,7 @@ public class SecretHitlerClient {
 
     private void connectRelayNow(String address, String name, String password, String token) {
         try {
-            connect(SecretHitler.RELAY_IP);
+            connect(SecretHitler.RELAY_HOST);
             ConnectionRequest request = new ConnectionRequest();
             request.address = address;
             request.name = name;
@@ -183,7 +183,7 @@ public class SecretHitlerClient {
                     }
                 }
                 if (!cancelled) {
-                    endpoint.connect(5000, SecretHitler.RELAY_IP, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
+                    endpoint.connect(5000, SecretHitler.RELAY_HOST, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
                     endpoint.sendTCP(new ServerListRequest());
                     relayResponse.await(5, TimeUnit.SECONDS);
                 }

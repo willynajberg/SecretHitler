@@ -92,7 +92,7 @@ public class LogicHandler {
             Ban[] bans = json.fromJson(Ban[].class, game.getPreferences().getString("bans", "[]"));
 
             if (bans != null && bans[index] != null) {
-                game.getClient().connect(SecretHitler.RELAY_IP);
+                game.getClient().connect(SecretHitler.RELAY_HOST);
                 UnbanRequest packet = new UnbanRequest();
                 packet.token = game.getRelayToken();
                 packet.name = bans[index].name;

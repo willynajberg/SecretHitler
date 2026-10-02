@@ -1,9 +1,26 @@
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 
+def relayHost = providers.gradleProperty('relayHost').orElse('localhost').map { it.trim() }
+def relayHostFile = layout.buildDirectory.file('generated/relay/relay-host.txt')
+def generateRelayHost = tasks.register('generateRelayHost') {
+	inputs.property('relayHost', relayHost)
+	outputs.file(relayHostFile)
+	doLast {
+		def host = relayHost.get()
+		if (!(host ==~ /[a-zA-Z0-9._:-]+/)) {
+			throw new GradleException('relayHost must be a hostname or IP address, without a URL scheme or port')
+		}
+		def output = relayHostFile.get().asFile
+		output.parentFile.mkdirs()
+		output.setText(host + '\n', 'UTF-8')
+	}
+}
+
 tasks.named('processResources').configure {
 	inputs.property('appVersion', project.version.toString())
 	filesMatching('version.txt') { expand(appVersion: project.version.toString()) }
+	from(generateRelayHost)
 }
 
 dependencies {

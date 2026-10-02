@@ -72,7 +72,7 @@ public class StatsScreen extends MenuScreen {
 
         new Thread(() -> {
             try {
-                game.getClient().connect(SecretHitler.RELAY_IP);
+                game.getClient().connect(SecretHitler.RELAY_HOST);
 
                 StatsRequest p = new StatsRequest();
                 p.token = game.getRelayToken();

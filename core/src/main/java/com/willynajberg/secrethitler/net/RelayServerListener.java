@@ -2,7 +2,6 @@ package com.willynajberg.secrethitler.net;
 
 import com.esotericsoftware.kryonet.Connection;
 import com.esotericsoftware.kryonet.Listener;
-import com.willynajberg.secrethitler.SecretHitler;
 import com.willynajberg.secrethitler.net.packets.IPacket;
 import com.willynajberg.secrethitler.net.packets.relay.IRelayPacket;
 import com.willynajberg.secrethitler.net.packets.relay.NewHost;
@@ -23,7 +22,7 @@ public class RelayServerListener implements Listener {
 
     public void received (Connection connection, Object o) {
         server.game.runOnRenderThread(() -> {
-        if (connection.getRemoteAddressTCP().getAddress().getHostAddress().equals(SecretHitler.RELAY_IP)) {
+        if (server.isRelayConnection(connection)) {
             if (o instanceof PacketContainer) {
                 PacketContainer container = (PacketContainer) o;
 

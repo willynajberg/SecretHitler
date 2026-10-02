@@ -1,11 +1,13 @@
 package com.willynajberg.secrethitler.ui;
 
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
-import com.badlogic.gdx.utils.Timer;
+import com.badlogic.gdx.scenes.scene2d.utils.Layout;
+import com.badlogic.gdx.utils.Align;
 import com.kotcrab.vis.ui.widget.VisImage;
 import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisTable;
@@ -17,7 +19,6 @@ public class PlayerTable extends VisTable {
     public Player ply;
     private final PlayerImage image;
     private final VisLabel name;
-    private VisImage vote;
     private final GameScreen parent;
     public int id;
 
@@ -31,54 +32,28 @@ public class PlayerTable extends VisTable {
         image = new PlayerImage(ply, parent.textures);
         this.add(image).prefSize(parent.dipY(1.35f)).pad(parent.dipY(0.05f));
 
-        this.pack();
-
         skin.get(Label.LabelStyle.class).font = parent.game.getAssets().fontRoboto;
-        GlyphLayout glyph = new GlyphLayout(parent.game.getAssets().fontRoboto, ply.name);
-
-        String name2 = ply.name;
-
-        while (glyph.width > (this.getWidth() + parent.dipX(2f))) {
-            String subs = name2.substring(0, name2.length() - 1);
-            glyph.setText(parent.game.getAssets().fontRoboto, subs);
-            name2 = subs;
-        }
-
-        name = new VisLabel(!name2.equals(ply.name) ? name2 + "..." : name2);
+        int end = ply.name.offsetByCodePoints(0, Math.min(16,
+                ply.name.codePointCount(0, ply.name.length())));
+        name = new VisLabel(ply.name.substring(0, end) + (end < ply.name.length() ? "..." : ""));
+        name.setEllipsis(true);
+        name.setAlignment(Align.center);
 
         this.row();
-        this.add(name);
+        this.add(name).width(name.getPrefWidth());
 
         this.pack();
+    }
+
+    public void setNameWidth(float available) {
+        getCell(name).width(Math.min(name.getPrefWidth(), Math.max(0, available)));
+        pack();
     }
 
     public void revealVote() {
         if (ply.isDead) return;
 
-        TextureRegion voteTex = parent.textures.findRegion("vote");
-        final float x = this.getParent().getParent().getX() + this.getX() + parent.dipY(0.05f),
-                y = this.getParent().getParent().getY() + this.getY(),
-                width = this.image.getWidth() - parent.dipY(0.1f),
-                height = width * ((float)voteTex.getRegionHeight() / (float)voteTex.getRegionWidth());
-
-        if (ply.vote)
-            vote = new VisImage(parent.textures.findRegion("ja"));
-        else
-            vote = new VisImage(parent.textures.findRegion("nein"));
-
-        vote.setSize(width, height);
-        vote.setPosition(x + (this.image.getWidth() / 2) - (width / 2), y);
-        parent.stage.addActor(vote);
-
-        vote.addAction(Actions.sequence(Actions.alpha(0), Actions.parallel(Actions.alpha(1, 0.3f),
-                Actions.moveBy(0, -height - (parent.dipY(0.1f)), 0.75f, Interpolation.pow4Out))));
-        vote.addAction(Actions.delay(4.5f, Actions.fadeOut(0.3f)));
-        Timer.schedule(new Timer.Task() {
-            @Override
-            public void run() {
-                vote.remove();
-            }
-        }, 5f);
+        showCard(parent.textures.findRegion(ply.vote ? "ja" : "nein"));
     }
 
     public void revealRole() {
@@ -98,25 +73,28 @@ public class PlayerTable extends VisTable {
                 return;
         }
 
-        final float x = this.getParent().getParent().getX() + this.getX() + this.image.getX() + parent.dipY(0.05f),
-                y = this.getParent().getParent().getY() + this.getY(),
-                width = this.image.getWidth() - parent.dipY(0.1f),
-                height = width * ((float)roleTex.getRegionHeight() / (float)roleTex.getRegionWidth());
+        showCard(roleTex);
+    }
 
-        final Image role = new Image(roleTex);
-        role.setSize(width, height);
-        role.setPosition(x + (this.image.getWidth() / 2) - (width / 2), y);
-        parent.stage.addActor(role);
+    private void showCard(TextureRegion texture) {
+        Actor container = this;
+        while (container.getParent() != null && container.getParent() != parent.stage.getRoot()) {
+            container = container.getParent();
+        }
+        if (container instanceof Layout layout) layout.validate();
+        validate();
+        Vector2 position = image.localToStageCoordinates(new Vector2(image.getWidth() / 2, 0));
+        position.y = localToStageCoordinates(new Vector2()).y;
+        float width = image.getWidth() - parent.dipY(0.1f);
+        float height = width * texture.getRegionHeight() / texture.getRegionWidth();
+        Image card = new VisImage(texture);
+        card.setSize(width, height);
+        card.setPosition(position.x - width / 2, position.y);
+        parent.stage.addActor(card);
 
-        role.addAction(Actions.sequence(Actions.alpha(0), Actions.parallel(Actions.alpha(1, 0.3f),
-                Actions.moveBy(0, -height - (parent.dipY(0.1f)), 0.75f, Interpolation.pow4Out))));
-        role.addAction(Actions.delay(4.5f, Actions.fadeOut(0.3f)));
-        Timer.schedule(new Timer.Task() {
-            @Override
-            public void run() {
-                role.remove();
-            }
-        }, 5f);
+        card.addAction(Actions.sequence(Actions.alpha(0), Actions.parallel(Actions.fadeIn(0.3f),
+                Actions.moveBy(0, -height - parent.dipY(0.1f), 0.75f, Interpolation.pow4Out))));
+        card.addAction(Actions.sequence(Actions.delay(4.5f), Actions.fadeOut(0.3f),
+                Actions.delay(0.2f), Actions.removeActor()));
     }
 }
-

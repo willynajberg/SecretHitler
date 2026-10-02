@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELAY_HOST: ${{ vars.RELAY_HOST }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check version and relay address
+        id: release
+        shell: bash
+        run: |
+          version=$(sed -n 's/^appVersion=//p' gradle.properties | tr -d '\r')
+          [[ "$version" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "Version $version already has a tag; skipping publication."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            if [[ -z "$RELAY_HOST" ]]; then
+              echo "::error::Set the RELAY_HOST repository variable before releasing."
+              exit 1
+            fi
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v5
+        if: steps.release.outputs.publish == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install Android SDK platform
+        if: steps.release.outputs.publish == 'true'
+        shell: bash
+        run: |
+          platform=$(sed -n 's/^androidCompileSdk=//p' gradle.properties | tr -d '\r')
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$platform" "build-tools;36.0.0"
+
+      - name: Test and build
+        if: steps.release.outputs.publish == 'true'
+        shell: bash
+        run: |
+          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" :core:test :lwjgl3:jar :android:assembleRelease
+
+      - name: Publish release and tag
+        if: steps.release.outputs.publish == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          gh release create "$RELEASE_TAG" \
+            lwjgl3/build/libs/SecretHitler-*.jar \
+            android/build/outputs/apk/release/android-release-unsigned.apk \
+            --target "$GITHUB_SHA" --title "$RELEASE_TAG" --generate-notes
