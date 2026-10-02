@@ -24,7 +24,7 @@ gradlew.bat -PskipAndroid=true lwjgl3:jar
 
 The JAR is in `lwjgl3/build/libs/`. Run it with `java -jar <path-to-jar>`; on macOS, use `java -XstartOnFirstThread -jar <path-to-jar>`.
 
-Builds use `localhost` for the relay by default. To use another relay, add `-PrelayHost=relay.example.com` to the Gradle command. This address is bundled into both desktop and Android builds.
+Builds use `localhost:46730` for the relay by default. To use another relay, add `-PrelayHost=relay.example.com -PrelayPort=50000` to the Gradle command. These settings are bundled into both desktop and Android builds. The relay port must be reachable over both TCP and UDP; LAN games continue to use port `46730`.
 
 ### Android
 
@@ -38,7 +38,7 @@ Install the APK from `android/build/outputs/apk/debug/android-debug.apk`.
 
 ## Releases
 
-Set the GitHub Actions repository variable `RELAY_HOST` to your relay hostname or IP address. Pushes to `master` publish a desktop JAR and an unsigned Android release APK using `appVersion` from `gradle.properties`, with a matching `v` tag. Bump `appVersion` before each release; existing tags are skipped. The workflow can also be run manually. Android APKs must be signed before installation or distribution.
+Set the GitHub Actions repository variable `RELAY_HOST` to your relay hostname or IP address, and optionally `RELAY_PORT` to its public port (default `46730`). Pushes to `master` publish a desktop JAR and an unsigned Android release APK using `appVersion` from `gradle.properties`, with a matching `v` tag. Bump `appVersion` before each release; existing tags are skipped. The workflow can also be run manually. Android APKs must be signed before installation or distribution.
 
 ## Credits and license
 

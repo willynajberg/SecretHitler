@@ -20,6 +20,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RELAY_HOST: ${{ vars.RELAY_HOST }}
+      RELAY_PORT: ${{ vars.RELAY_PORT || '46730' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -61,7 +62,7 @@ jobs:
         if: steps.release.outputs.publish == 'true'
         shell: bash
         run: |
-          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" :core:test :lwjgl3:jar :android:assembleRelease
+          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" :core:test :lwjgl3:jar :android:assembleRelease
 
       - name: Publish release and tag
         if: steps.release.outputs.publish == 'true'

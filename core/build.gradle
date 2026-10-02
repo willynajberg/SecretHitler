@@ -3,24 +3,33 @@ eclipse.project.name = appName + '-core'
 
 def relayHost = providers.gradleProperty('relayHost').orElse('localhost').map { it.trim() }
 def relayHostFile = layout.buildDirectory.file('generated/relay/relay-host.txt')
-def generateRelayHost = tasks.register('generateRelayHost') {
+def relayPort = providers.gradleProperty('relayPort').orElse('46730').map { it.trim() }
+def relayPortFile = layout.buildDirectory.file('generated/relay/relay-port.txt')
+def generateRelayConfig = tasks.register('generateRelayConfig') {
 	inputs.property('relayHost', relayHost)
+	inputs.property('relayPort', relayPort)
 	outputs.file(relayHostFile)
+	outputs.file(relayPortFile)
 	doLast {
 		def host = relayHost.get()
 		if (!(host ==~ /[a-zA-Z0-9._:-]+/)) {
 			throw new GradleException('relayHost must be a hostname or IP address, without a URL scheme or port')
 		}
+		def port = relayPort.get()
+		if (!(port ==~ /[0-9]{1,5}/) || port.toInteger() < 1 || port.toInteger() > 65535) {
+			throw new GradleException('relayPort must be between 1 and 65535')
+		}
 		def output = relayHostFile.get().asFile
 		output.parentFile.mkdirs()
 		output.setText(host + '\n', 'UTF-8')
+		relayPortFile.get().asFile.setText(port + '\n', 'UTF-8')
 	}
 }
 
 tasks.named('processResources').configure {
 	inputs.property('appVersion', project.version.toString())
 	filesMatching('version.txt') { expand(appVersion: project.version.toString()) }
-	from(generateRelayHost)
+	from(generateRelayConfig)
 }
 
 dependencies {

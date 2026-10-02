@@ -86,7 +86,7 @@ public class SecretHitlerServer {
                     Packets.registerPackets(relayServer);
                     relayServer.addListener(new RelayServerListener(this));
                     relayServer.start();
-                    relayServer.connect(5000, SecretHitler.RELAY_HOST, SecretHitler.NET_PORT_TCP, SecretHitler.NET_PORT_UDP);
+                    relayServer.connect(5000, SecretHitler.RELAY_HOST, SecretHitler.RELAY_PORT, SecretHitler.RELAY_PORT);
 
                     NewHost packet = new NewHost();
                     Packets.ServerInfo serverInfo = new Packets.ServerInfo();
