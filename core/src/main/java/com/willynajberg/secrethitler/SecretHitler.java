@@ -23,8 +23,18 @@ import com.willynajberg.secrethitler.utils.IKeyboardController;
 public class SecretHitler extends Game {
 	public static final int V_WIDTH = 1280, V_HEIGHT = 720;
 	public static final int NET_PORT_TCP = 46730, NET_PORT_UDP = 46730;
-	public static final String RELAY_IP = "127.0.0.1";
+	public static final String RELAY_HOST = readRelaySetting("relay-host.txt");
+	public static final int RELAY_PORT = Integer.parseInt(readRelaySetting("relay-port.txt"));
 	public static final String PREFS_NAME = "secretHitlerPrefs";
+
+	private static String readRelaySetting(String name) {
+		try (var input = SecretHitler.class.getResourceAsStream("/" + name)) {
+			if (input == null) throw new java.io.IOException("Missing " + name);
+			return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+		} catch (java.io.IOException e) {
+			throw new ExceptionInInitializerError(e);
+		}
+	}
 
 	public static final byte ROLE_LIBERAL = 0;
 	public static final byte ROLE_FASCIST = 1;
@@ -161,9 +171,9 @@ public class SecretHitler extends Game {
 		return preferences;
 	}
 
-	public String getRelayToken() { return relayTokens.get(RELAY_IP, NET_PORT_TCP); }
+	public String getRelayToken() { return relayTokens.get(RELAY_HOST, RELAY_PORT); }
 
-	public void saveRelayToken(String token) { relayTokens.save(RELAY_IP, NET_PORT_TCP, token); }
+	public void saveRelayToken(String token) { relayTokens.save(RELAY_HOST, RELAY_PORT, token); }
 
 	public ScreenManager getScreenManager() {
 		return screenManager;

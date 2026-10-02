@@ -73,6 +73,12 @@ public class GameScreen extends SecretHitlerScreen {
     public void beforeRoot() {}
 
     @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        if (playerTables != null && topLeft != null) rebuildTopTable();
+    }
+
+    @Override
     public void show() {
         super.show();
         root.top();
@@ -252,6 +258,7 @@ public class GameScreen extends SecretHitlerScreen {
         });
         topRight.add(startButton).pad(dipY(0.05f)).expandY().fill()
                 .prefWidth(dipY(0.9f));
+        rebuildTopTable();
     }
 
     public void hideStartButton() {
@@ -260,12 +267,18 @@ public class GameScreen extends SecretHitlerScreen {
         topRight.removeActor(startButton);
         startButton.remove();
         startButton = null;
+        rebuildTopTable();
     }
 
     public void rebuildTopTable() {
         topLeft.clearChildren();
         Object[] arr = playerTables.values().toArray();
+        if (arr.length == 0) return;
+        float available = stage.getWidth() - topRight.getPrefWidth() - top.getPadLeft()
+                - top.getPadRight() - topLeft.getPadLeft() - topLeft.getPadRight() - dipX(0.2f);
+        float nameWidth = available / arr.length - dipY(0.1f);
         for (int i = 0; i < arr.length; i++) {
+            ((PlayerTable) arr[i]).setNameWidth(nameWidth);
             if (i == 0) {
                 topLeft.add((PlayerTable) arr[i]).pad(dipY(0.05f)).padLeft(dipX(0.2f));
             } else {
@@ -334,11 +347,7 @@ public class GameScreen extends SecretHitlerScreen {
 
         playerTables.put(ply.getId(), player);
 
-        if (playerTables.size() == 1) {
-            topLeft.add(player).pad(dipY(0.1f)).padLeft(dipX(0.2f));
-        } else
-            topLeft.add(player).pad(dipY(0.1f));
-
+        rebuildTopTable();
         root.pack();
         game.getAssets().manager.get("sounds/ding.mp3", Sound.class).play(0.15f);
 
