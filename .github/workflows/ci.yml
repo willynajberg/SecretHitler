@@ -1,0 +1,107 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_call:
+    secrets:
+      RELAY_REPO_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Tests and release builds
+    runs-on: ubuntu-latest
+    env:
+      RELAY_HOST: ${{ vars.RELAY_HOST || 'localhost' }}
+      RELAY_PORT: ${{ vars.RELAY_PORT || '46730' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check release configuration
+        if: github.event_name != 'pull_request'
+        env:
+          CONFIGURED_RELAY_HOST: ${{ vars.RELAY_HOST }}
+        run: |
+          if [[ -z "$CONFIGURED_RELAY_HOST" ]]; then
+            echo "::error::Set the RELAY_HOST repository variable before releasing."
+            exit 1
+          fi
+
+      - name: Check relay access
+        env:
+          GH_TOKEN: ${{ secrets.RELAY_REPO_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::RELAY_REPO_TOKEN is unavailable. Add it as an Actions repository secret in SecretHitler. Fork and Dependabot PRs do not receive ordinary Actions secrets."
+            exit 1
+          fi
+          if ! gh api repos/willynajberg/SecretHitlerRelay/contents/src/main/java > /dev/null; then
+            echo "::error::RELAY_REPO_TOKEN is present but cannot read SecretHitlerRelay. Check resource owner, selected repository, Contents read permission, expiration and any required approval."
+            exit 1
+          fi
+
+      - name: Check out relay protocol
+        uses: actions/checkout@v6
+        with:
+          repository: willynajberg/SecretHitlerRelay
+          token: ${{ secrets.RELAY_REPO_TOKEN }}
+          path: .relay-protocol
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+          cache-dependency-path: |
+            **/*.gradle
+            gradle.properties
+            gradle/wrapper/gradle-wrapper.properties
+
+      - name: Install Android SDK
+        run: |
+          platform=$(sed -n 's/^androidCompileSdk=//p' gradle.properties | tr -d '\r')
+          tools=$(sed -n 's/^androidBuildTools=//p' gradle.properties | tr -d '\r')
+          # API 37 onward uses a major.minor SDK package name.
+          if (( platform >= 37 )); then platform="$platform.0"; fi
+          cli="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ -x "$cli/android" ]]; then
+            "$cli/android" --sdk="$ANDROID_HOME" sdk install "platforms/android-$platform" "build-tools/$tools"
+          else
+            "$cli/sdkmanager" "platforms;android-$platform" "build-tools;$tools"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-$platform/android.jar"
+
+      - name: Test, lint and build releases
+        run: |
+          test -d .relay-protocol/src/main/java
+          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" \
+            -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-files
+          path: |
+            lwjgl3/build/libs/SecretHitler-*.jar
+            android/build/outputs/apk/release/android-release-unsigned.apk
+          if-no-files-found: error
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: check-reports
+          path: |
+            core/build/reports/tests/test/
+            core/build/test-results/test/
+            android/build/reports/lint-results-release.*
+          if-no-files-found: ignore

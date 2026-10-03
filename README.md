@@ -40,6 +40,10 @@ Install the APK from `android/build/outputs/apk/debug/android-debug.apk`.
 
 Set the GitHub Actions repository variable `RELAY_HOST` to your relay hostname or IP address, and optionally `RELAY_PORT` to its public port (default `46730`). Pushes to `master` publish a desktop JAR and an unsigned Android release APK using `appVersion` from `gradle.properties`, with a matching `v` tag. Bump `appVersion` before each release; existing tags are skipped. The workflow can also be run manually. Android APKs must be signed before installation or distribution.
 
+Pull requests run the same tests, Android lint, and release builds before publication. Configure branch protection for `master` to require **Tests and release builds** before merging.
+
+If SecretHitlerRelay is private, add a repository secret named `RELAY_REPO_TOKEN` containing a fine-grained GitHub token with **Contents: Read-only** access to that repository. Fork pull requests cannot access this secret, so they cannot run the private relay compatibility checks.
+
 ## Credits and license
 
 Secret Hitler was created by Max Temkin, Mike Boxleiter, Tommy Maranges, and Mac Schubert. It is licensed under a [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -2,6 +2,7 @@
 .tools/
 .gradle-local/
 .relay-staging/
+.relay-protocol/
 .gradle
 gradle-app.setting
 build/
