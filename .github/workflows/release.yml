@@ -17,6 +17,10 @@ jobs:
     uses: ./.github/workflows/ci.yml
     secrets:
       RELAY_REPO_TOKEN: ${{ secrets.RELAY_REPO_TOKEN }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
   release:
     name: Publish release
     needs: checks
@@ -60,5 +64,5 @@ jobs:
         run: |
           gh release create "$RELEASE_TAG" \
             release-files/lwjgl3/build/libs/SecretHitler-*.jar \
-            release-files/android/build/outputs/apk/release/android-release-unsigned.apk \
+            release-files/android/build/outputs/apk/release/SecretHitler-*.apk \
             --target "$GITHUB_SHA" --title "$RELEASE_TAG" --generate-notes

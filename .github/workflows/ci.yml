@@ -7,6 +7,14 @@ on:
     secrets:
       RELAY_REPO_TOKEN:
         required: true
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -80,11 +88,47 @@ jobs:
           fi
           test -f "$ANDROID_HOME/platforms/android-$platform/android.jar"
 
+      - name: Prepare release signing key
+        id: signing
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64$STORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]]; then
+            echo "No signing secrets configured; building an unsigned APK."
+            exit 0
+          fi
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::Provide all four Android signing secrets, or omit all four for an unsigned APK."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
       - name: Test, lint and build releases
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           test -d .relay-protocol/src/main/java
+          test_apk=false
+          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
+            test_apk=true
+          elif [[ -f "$RUNNER_TEMP/release.keystore" ]]; then
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          fi
           bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" \
-            -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+            "-PtestApk=$test_apk" -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+
+      - name: Verify APK signature
+        if: github.event_name == 'pull_request' || steps.signing.outputs.signed == 'true'
+        run: |
+          tools=$(sed -n 's/^androidBuildTools=//p' gradle.properties | tr -d '\r')
+          "$ANDROID_HOME/build-tools/$tools/apksigner" verify android/build/outputs/apk/release/SecretHitler-*.apk
 
       - name: Upload release files
         uses: actions/upload-artifact@v6
@@ -92,7 +136,7 @@ jobs:
           name: release-files
           path: |
             lwjgl3/build/libs/SecretHitler-*.jar
-            android/build/outputs/apk/release/android-release-unsigned.apk
+            android/build/outputs/apk/release/SecretHitler-*.apk
           if-no-files-found: error
 
       - name: Upload test and lint reports
