@@ -38,7 +38,9 @@ Install the APK from `android/build/outputs/apk/debug/android-debug.apk`.
 
 ## Releases
 
-Set the GitHub Actions repository variable `RELAY_HOST` to your relay hostname or IP address, and optionally `RELAY_PORT` to its public port (default `46730`). Pushes to `master` publish a desktop JAR and an unsigned Android release APK using `appVersion` from `gradle.properties`, with a matching `v` tag. Bump `appVersion` before each release; existing tags are skipped. The workflow can also be run manually. Android APKs must be signed before installation or distribution.
+Set the GitHub Actions repository variable `RELAY_HOST` to your relay hostname or IP address, and optionally `RELAY_PORT` to its public port (default `46730`). Pushes to `master` publish a desktop JAR and a signed Android release APK using `appVersion` from `gradle.properties`, with a matching `v` tag. Bump `appVersion` before each release; existing tags are skipped. The workflow can also be run manually. APK filenames follow the same `SecretHitler-<version>` convention as the JAR.
+
+Official releases require the Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keep the release keystore and passwords backed up; future updates must use the same key. PR APKs use a debug key for testing and may require uninstalling an existing installation signed with another key.
 
 Pull requests run the same tests, Android lint, and release builds before publication. Configure branch protection for `master` to require **Tests and release builds** before merging.
 

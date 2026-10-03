@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+def testApk = providers.gradleProperty('testApk').map { it.toBoolean() }.getOrElse(false)
+def keystore = providers.environmentVariable('ANDROID_KEYSTORE_FILE').orNull
+
 android {
     namespace = 'com.willynajberg.secrethitler'
     compileSdk = androidCompileSdk.toInteger()
@@ -29,9 +32,27 @@ android {
         targetCompatibility = JavaVersion.toVersion(rootProject.property('javaVersion'))
         coreLibraryDesugaringEnabled = true
     }
+    if (keystore != null) {
+        signingConfigs.create('release') {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable('ANDROID_KEYSTORE_PASSWORD').get()
+            keyAlias = providers.environmentVariable('ANDROID_KEY_ALIAS').get()
+            keyPassword = providers.environmentVariable('ANDROID_KEY_PASSWORD').get()
+        }
+    }
     buildTypes.release {
+        if (testApk) signingConfig = signingConfigs.debug
+        else if (keystore != null) signingConfig = signingConfigs.release
         minifyEnabled = false
         proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('release')) { variant ->
+        variant.outputs.each { output ->
+            output.outputFileName.set("${appName}-${project.version}.apk")
+        }
     }
 }
 

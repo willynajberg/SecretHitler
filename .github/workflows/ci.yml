@@ -7,6 +7,14 @@ on:
     secrets:
       RELAY_REPO_TOKEN:
         required: true
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
 
 permissions:
   contents: read
@@ -80,11 +88,37 @@ jobs:
           fi
           test -f "$ANDROID_HOME/platforms/android-$platform/android.jar"
 
+      - name: Prepare release signing key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "::error::Configure the Android signing secrets before publishing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+
       - name: Test, lint and build releases
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           test -d .relay-protocol/src/main/java
+          test_apk=false
+          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
+            test_apk=true
+          else
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          fi
           bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" \
-            -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+            "-PtestApk=$test_apk" -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          tools=$(sed -n 's/^androidBuildTools=//p' gradle.properties | tr -d '\r')
+          "$ANDROID_HOME/build-tools/$tools/apksigner" verify android/build/outputs/apk/release/SecretHitler-*.apk
 
       - name: Upload release files
         uses: actions/upload-artifact@v6
@@ -92,7 +126,7 @@ jobs:
           name: release-files
           path: |
             lwjgl3/build/libs/SecretHitler-*.jar
-            android/build/outputs/apk/release/android-release-unsigned.apk
+            android/build/outputs/apk/release/SecretHitler-*.apk
           if-no-files-found: error
 
       - name: Upload test and lint reports
