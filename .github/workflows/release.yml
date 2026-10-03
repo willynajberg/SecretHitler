@@ -1,34 +1,124 @@
-name: Release
+name: Checks and release
 
 on:
+  pull_request:
+    branches: [master]
   push:
     branches: [master]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release
-  cancel-in-progress: false
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  release:
-    if: github.ref == 'refs/heads/master'
+  checks:
+    name: Tests and release builds
     runs-on: ubuntu-latest
+    env:
+      RELAY_HOST: ${{ vars.RELAY_HOST || 'localhost' }}
+      RELAY_PORT: ${{ vars.RELAY_PORT || '46730' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check release configuration
+        if: github.event_name != 'pull_request'
+        env:
+          CONFIGURED_RELAY_HOST: ${{ vars.RELAY_HOST }}
+        run: |
+          if [[ -z "$CONFIGURED_RELAY_HOST" ]]; then
+            echo "::error::Set the RELAY_HOST repository variable before releasing."
+            exit 1
+          fi
+
+      - name: Validate workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/actionlint"
+          gh release download v1.7.12 --repo rhysd/actionlint \
+            --pattern 'actionlint_*_linux_amd64.tar.gz' --dir "$RUNNER_TEMP/actionlint"
+          tar -xzf "$RUNNER_TEMP"/actionlint/*.tar.gz -C "$RUNNER_TEMP/actionlint"
+          "$RUNNER_TEMP/actionlint/actionlint" -color
+
+      - name: Check out relay protocol
+        uses: actions/checkout@v6
+        with:
+          repository: willynajberg/SecretHitlerRelay
+          path: .relay-protocol
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install Android SDK
+        run: |
+          platform=$(sed -n 's/^androidCompileSdk=//p' gradle.properties | tr -d '\r')
+          tools=$(sed -n 's/^androidBuildTools=//p' gradle.properties | tr -d '\r')
+          # API 37 onward uses a major.minor SDK package name.
+          if (( platform >= 37 )); then platform="$platform.0"; fi
+          cli="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ -x "$cli/android" ]]; then
+            "$cli/android" --sdk="$ANDROID_HOME" sdk install "platforms/android-$platform" "build-tools/$tools"
+          else
+            "$cli/sdkmanager" "platforms;android-$platform" "build-tools;$tools"
+          fi
+          test -f "$ANDROID_HOME/platforms/android-$platform/android.jar"
+
+      - name: Test, lint and build releases
+        run: |
+          test -d .relay-protocol/src/main/java
+          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" \
+            -PrelayDir=.relay-protocol :core:test :android:lintRelease :lwjgl3:jar :android:assembleRelease
+
+      - name: Verify release files
+        run: |
+          version=$(sed -n 's/^appVersion=//p' gradle.properties | tr -d '\r')
+          test -s "lwjgl3/build/libs/SecretHitler-$version.jar"
+          test -s android/build/outputs/apk/release/android-release-unsigned.apk
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-files
+          path: |
+            lwjgl3/build/libs/SecretHitler-*.jar
+            android/build/outputs/apk/release/android-release-unsigned.apk
+          if-no-files-found: error
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: check-reports
+          path: |
+            core/build/reports/tests/test/
+            core/build/test-results/test/
+            android/build/reports/lint-results-release.*
+          if-no-files-found: ignore
+
+  release:
+    name: Publish release
+    needs: checks
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELAY_HOST: ${{ vars.RELAY_HOST }}
-      RELAY_PORT: ${{ vars.RELAY_PORT || '46730' }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Check version and relay address
+      - name: Check version tag
         id: release
-        shell: bash
         run: |
           version=$(sed -n 's/^appVersion=//p' gradle.properties | tr -d '\r')
           [[ "$version" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]
@@ -38,39 +128,22 @@ jobs:
             echo "Version $version already has a tag; skipping publication."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            if [[ -z "$RELAY_HOST" ]]; then
-              echo "::error::Set the RELAY_HOST repository variable before releasing."
-              exit 1
-            fi
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-java@v5
+      - name: Download checked release files
         if: steps.release.outputs.publish == 'true'
+        uses: actions/download-artifact@v7
         with:
-          distribution: temurin
-          java-version: '25'
-
-      - name: Install Android SDK platform
-        if: steps.release.outputs.publish == 'true'
-        shell: bash
-        run: |
-          platform=$(sed -n 's/^androidCompileSdk=//p' gradle.properties | tr -d '\r')
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-$platform" "build-tools;36.0.0"
-
-      - name: Test and build
-        if: steps.release.outputs.publish == 'true'
-        shell: bash
-        run: |
-          bash ./gradlew --no-daemon "-PrelayHost=$RELAY_HOST" "-PrelayPort=$RELAY_PORT" :core:test :lwjgl3:jar :android:assembleRelease
+          name: release-files
+          path: release-files
 
       - name: Publish release and tag
         if: steps.release.outputs.publish == 'true'
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        shell: bash
         run: |
           gh release create "$RELEASE_TAG" \
-            lwjgl3/build/libs/SecretHitler-*.jar \
-            android/build/outputs/apk/release/android-release-unsigned.apk \
+            release-files/lwjgl3/build/libs/SecretHitler-*.jar \
+            release-files/android/build/outputs/apk/release/android-release-unsigned.apk \
             --target "$GITHUB_SHA" --title "$RELEASE_TAG" --generate-notes

@@ -3,6 +3,7 @@ apply plugin: 'com.android.application'
 android {
     namespace = 'com.willynajberg.secrethitler'
     compileSdk = androidCompileSdk.toInteger()
+    buildToolsVersion = androidBuildTools
     defaultConfig {
         applicationId = 'com.willynajberg.secrethitler'
         minSdk = 21
