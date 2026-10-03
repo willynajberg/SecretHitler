@@ -44,10 +44,24 @@ jobs:
           tar -xzf "$RUNNER_TEMP"/actionlint/*.tar.gz -C "$RUNNER_TEMP/actionlint"
           "$RUNNER_TEMP/actionlint/actionlint" -color
 
+      - name: Check relay access
+        env:
+          GH_TOKEN: ${{ secrets.RELAY_REPO_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::RELAY_REPO_TOKEN is unavailable. Add it as an Actions repository secret in SecretHitler. Fork and Dependabot PRs do not receive ordinary Actions secrets."
+            exit 1
+          fi
+          if ! gh api repos/willynajberg/SecretHitlerRelay/contents/src/main/java > /dev/null; then
+            echo "::error::RELAY_REPO_TOKEN is present but cannot read SecretHitlerRelay. Check resource owner, selected repository, Contents read permission, expiration and any required approval."
+            exit 1
+          fi
+
       - name: Check out relay protocol
         uses: actions/checkout@v6
         with:
           repository: willynajberg/SecretHitlerRelay
+          token: ${{ secrets.RELAY_REPO_TOKEN }}
           path: .relay-protocol
           persist-credentials: false
 
